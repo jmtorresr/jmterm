@@ -98,19 +98,35 @@
   &:hover
     color var(--success)
 .control-icon-wrap
-  padding 14px 0
+  padding 9px 2px
   text-align center
+  line-height 1
+  &[role=button]
+    cursor pointer
+    &:focus-visible
+      outline 2px solid var(--primary)
+      outline-offset -2px
+  .control-icon
+    color unquote('color-mix(in srgb, var(--text) 72%, var(--main))')
+  .control-icon-label
+    display block
+    margin-top 5px
+    font-size 11px
+    line-height 14px
+    overflow hidden
+    text-overflow ellipsis
+    white-space nowrap
+    color unquote('color-mix(in srgb, var(--text) 72%, var(--main))')
+  &:hover
   &.active
     .control-icon
+    .control-icon-label
       color var(--text-light)
-  .control-icon
-    color var(--text-dark)
-    cursor pointer
-    &:hover
-      color var(--text-light)
+  &.active
+    box-shadow inset 3px 0 0 var(--primary)
 .sidebar-list
   position absolute
-  left var(--left-side-bar-width, 43px)
+  left var(--left-side-bar-width, 72px)
   top 0
   bottom 0
   z-index 200
@@ -142,10 +158,6 @@
 //btns
 .btns
   border-color var(--primary)
-  .open-about-icon
-    color var(--text-dark)
-    &:hover
-      color var(--text-light)
   .zoom-reset-icon
     color var(--primary)
     &:hover

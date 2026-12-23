@@ -7,7 +7,7 @@ import { generateMosaicBackground } from './shapes'
 
 const themeDomId = 'css-overwrite-terminal-backgrounds'
 
-// natural (intrinsic) width of images/electerm-watermark.png, used to keep the
+// natural (intrinsic) width of images/jmterm-watermark.png, used to keep the
 // default terminal background at its original size on wide terminals
 const watermarkWidth = 766
 
@@ -156,7 +156,7 @@ async function createGlobalStyle (props) {
     // the pane width, while leaving the desktop rendering (= natural size)
     // untouched.
     return '#container .session-batch-active .xterm-screen::before {' +
-    'background-image: url("./images/electerm-watermark.png");' +
+    'background-image: url("./images/jmterm-watermark.png");' +
     `background-size: min(100%, ${watermarkWidth}px) auto;` +
     '}'
   }

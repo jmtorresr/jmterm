@@ -17,6 +17,7 @@ import {
   Button,
   Input
 } from 'antd'
+import { SendOutlined } from '@ant-design/icons'
 import {
   terminalWebType,
   terminalRdpType,
@@ -25,6 +26,8 @@ import {
 import TabSelect from './tab-select'
 import classNames from 'classnames'
 import deepCopy from 'json-deep-copy'
+import { getRunTargets } from '../../common/production-guard.js'
+import { confirmProduction } from '../production-guard/production-confirm'
 
 const e = window.translate
 
@@ -59,7 +62,7 @@ export default class BatchInput extends Component {
     if (node && node.contains(ev.target)) {
       return
     }
-    if (ev.target && ev.target.closest && ev.target.closest('.ant-popover')) {
+    if (ev.target && ev.target.closest && ev.target.closest('.ant-popover, .production-confirm')) {
       return
     }
     this.setState({ open: false })
@@ -77,19 +80,27 @@ export default class BatchInput extends Component {
     })
   }
 
-  handleSubmit = (ev) => {
-    const { batchInputSelectedTabIds } = this.props
+  handleSubmit = async (ev) => {
     const { cmd } = this.state
     if (!cmd.trim()) {
       return
     }
+    ev?.stopPropagation()
+    const tabIds = Array.from(this.props.batchInputSelectedTabIds)
+    const { targets, needsConfirm } = getRunTargets(tabIds, window.store)
+    if (needsConfirm) {
+      // keep the command as typed in case the user cancels
+      ev?.preventDefault()
+      if (!await confirmProduction(targets, cmd)) {
+        return
+      }
+    }
     window.store.addBatchInput(cmd)
-    this.props.input(cmd, Array.from(batchInputSelectedTabIds))
+    this.props.input(cmd, tabIds)
     this.setState({
       cmd: '',
       open: false
     })
-    ev?.stopPropagation()
   }
 
   handleChange = (ev) => {
@@ -133,7 +144,8 @@ export default class BatchInput extends Component {
         size='small'
         readOnly
         variant='borderless'
-        placeholder={e('batchInput')}
+        prefix={<SendOutlined />}
+        placeholder={e('batchInputTrigger')}
         className='batch-input-holder'
         style={{ cursor: 'pointer' }}
         onClick={this.handleToggle}

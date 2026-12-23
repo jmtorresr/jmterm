@@ -1,7 +1,8 @@
 import ListItemActions from '../common/list-item-actions'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import classnames from 'classnames'
-import createTitle, { createTitleTag } from '../../common/create-title'
+import createTitle from '../../common/create-title'
+import SessionLabel from '../session-label/session-label'
 import { DeleteOutlined, BookFilled } from '@ant-design/icons'
 import { refsStatic } from '../common/ref'
 
@@ -76,8 +77,7 @@ export default function HistoryItem (props) {
       onDoubleClick={handleDoubleClick}
     >
       <div className='pd1y pd2x list-item-title history-item-title'>
-        {createTitleTag(item.tab)}
-        <span className='elli'>{title}</span>
+        <SessionLabel item={item.tab} hideIP={store._config.hideIP} />
       </div>
       <ListItemActions>
         <BookFilled

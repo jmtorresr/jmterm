@@ -7,29 +7,29 @@ const { execFileSync } = require('node:child_process')
 const { getCommandTarget } = require('../../app/lib/install-command')
 
 test('Linux archive updates and CLI shortcuts target the launcher', () => {
-  assert.equal(getCommandTarget({ platform: 'linux', execPath: '/tmp/extracted/electerm-bin' }), '/tmp/extracted/electerm')
+  assert.equal(getCommandTarget({ platform: 'linux', execPath: '/tmp/extracted/jmterm-bin' }), '/tmp/extracted/jmterm')
 })
 
 test('only the archive gets the launcher, which reuses sandbox setup after updating', { skip: process.platform !== 'linux' }, async t => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'linux-tar-sandbox-'))
   t.after(() => fs.rmSync(root, { recursive: true, force: true }))
-  const name = 'electerm-1.2.3-linux-x64'
+  const name = 'jmterm-1.2.3-linux-x64'
   const original = path.join(root, name)
   const target = path.join(root, 'extracted app')
   const bin = path.join(root, 'bin')
   const cache = path.join(root, 'cache')
   for (const dir of [original, target, bin, cache]) fs.mkdirSync(dir)
   const write = (file, body) => fs.writeFileSync(file, '#!/bin/sh\nset -eu\n' + body + '\n', { mode: 0o755 })
-  write(path.join(original, 'electerm'), 'printf "%s\\n" "$@" > "$LOG"')
+  write(path.join(original, 'jmterm'), 'printf "%s\\n" "$@" > "$LOG"')
   fs.writeFileSync(path.join(original, 'chrome-sandbox'), 'fixture helper')
   const build = path.resolve(__dirname, '../../build/bin/pack-cross-linux-tar.sh')
   execFileSync('sh', [build, root, name])
-  assert.equal(fs.existsSync(path.join(original, 'electerm-bin')), false)
+  assert.equal(fs.existsSync(path.join(original, 'jmterm-bin')), false)
   const extract = dir => {
     execFileSync('tar', ['-xzf', path.join(root, name + '.tar.gz'), '--strip-components=1', '-C', dir])
     // Isolate the privileged cache and simulate PolicyKit approval in user CI.
-    const launcher = path.join(dir, 'electerm')
-    fs.writeFileSync(launcher, fs.readFileSync(launcher, 'utf8').replaceAll('/var/lib/electerm-sandbox', cache))
+    const launcher = path.join(dir, 'jmterm')
+    fs.writeFileSync(launcher, fs.readFileSync(launcher, 'utf8').replaceAll('/var/lib/jmterm-sandbox', cache))
   }
   extract(target)
   const env = {
@@ -46,7 +46,7 @@ test('only the archive gets the launcher, which reuses sandbox setup after updat
 echo approved >> "$CACHE/prompts"
 cat > "$CACHE/x64"
 chmod 755 "$CACHE/x64"`)
-  const launch = () => execFileSync('./electerm', ['two words'], { cwd: target, env, stdio: 'pipe' })
+  const launch = () => execFileSync('./jmterm', ['two words'], { cwd: target, env, stdio: 'pipe' })
   launch()
   assert.equal(fs.existsSync(path.join(cache, 'prompts')), false)
   env.USERNS_STATUS = '1'
@@ -64,7 +64,7 @@ chmod 755 "$CACHE/x64"`)
   fs.mkdirSync(payload)
   extract(payload)
   const installer = path.join(job, 'install.sh')
-  fs.copyFileSync(require.resolve('@electerm/updater/install.sh'), installer)
+  fs.copyFileSync(require.resolve('../../app/updater/install.sh'), installer)
   fs.unlinkSync(env.LOG)
   execFileSync('sh', [installer, 'tar.gz', payload, target, '0'], { env })
   for (let i = 0; i < 100 && !fs.existsSync(env.LOG); i++) await new Promise(resolve => setTimeout(resolve, 50))

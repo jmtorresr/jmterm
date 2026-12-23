@@ -8,6 +8,7 @@ import {
   Popover
 } from 'antd'
 import TransferModal, { TransferContext } from './transfer-modal'
+import SideIcon from './side-icon'
 import './transfer.styl'
 
 const e = window.translate
@@ -42,12 +43,12 @@ export default auto(function TransferList () {
     onOpenChange: setOpen
   }
   return (
-    <div
-      className='control-icon-wrap'
-      title={e('fileTransfers')}
+    <Popover
+      {...popProps}
     >
-      <Popover
-        {...popProps}
+      <SideIcon
+        title={e('fileTransfers')}
+        label={e('sideTransfers')}
       >
         <Badge
           {...bdProps}
@@ -56,7 +57,7 @@ export default auto(function TransferList () {
             className='iblock font20 control-icon'
           />
         </Badge>
-      </Popover>
-    </div>
+      </SideIcon>
+    </Popover>
   )
 })

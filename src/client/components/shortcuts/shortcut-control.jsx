@@ -204,6 +204,11 @@ class ShortcutControl extends React.PureComponent {
     window.store.onNewSsh()
   }, 500)
 
+  quickOpenShortcut = e => {
+    e.stopPropagation()
+    window.store.quickOpenVisible = true
+  }
+
   newTabShortcut = throttle((e) => {
     e.stopPropagation()
     if (window.store.hasNodePty) {

@@ -2,7 +2,7 @@
 # copy against the digest embedded at packaging time before granting it setuid permissions.
 umask 077
 cd /
-base=/var/lib/electerm-sandbox
+base=/var/lib/jmterm-sandbox
 for parent in /var /var/lib; do
   [ ! -L "$parent" ] && [ "$(stat -c %u "$parent")" = 0 ] && [ -z "$(find "$parent" -maxdepth 0 -perm /022 -print)" ] || exit 1
 done

@@ -6,8 +6,8 @@ const path = require('path')
 const { Readable } = require('stream')
 const { createHash } = require('crypto')
 const { execFileSync } = require('child_process')
-const { format, assetFor, download } = require('@electerm/updater/release')
-const { archiveRoot } = require('@electerm/updater')
+const { format, assetFor, download } = require('../../app/updater/release')
+const { archiveRoot } = require('../../app/updater')
 
 const normalizeServerTag = require('../../app/common/normalize-release-tag')
 
@@ -35,10 +35,10 @@ test('matches the exact release variant and excludes store packages and metadata
     linux: ['linux-amd64.deb', 'linux-aarch64-legacy.rpm', 'linux-loongarch64-legacy.deb', 'linux-ppc64el.deb', 'linux-riscv64.tar.gz', 'linux-armv7l-legacy.AppImage'],
     darwin: ['mac10-x64.dmg', 'mac-arm64.dmg']
   })) {
-    const release = { tag_name: 'v1.2.3', assets: sources.map(src => ({ name: 'electerm-1.2.3-' + src, size: 1, digest: 'sha256:' + 'a'.repeat(64) })) }
+    const release = { tag_name: 'v1.2.3', assets: sources.map(src => ({ name: 'jmterm-1.2.3-' + src, size: 1, digest: 'sha256:' + 'a'.repeat(64) })) }
     for (const src of sources) {
       assert.ok(format(src, platform))
-      assert.equal(assetFor(release, 'v1.2.3', src).name, 'electerm-1.2.3-' + src)
+      assert.equal(assetFor(release, 'v1.2.3', src).name, 'jmterm-1.2.3-' + src)
     }
     assert.throws(() => assetFor(release, 'v1.2.4', sources[0]))
   }
@@ -47,25 +47,25 @@ test('matches the exact release variant and excludes store packages and metadata
   }
 })
 
-test('updater supports every Electerm language', () => {
-  const { locale } = require('@electerm/updater')
+test('updater supports every interface language', () => {
+  const { locale } = require('../../app/updater')
   const ids = Object.keys(require('@electerm/electerm-locales'))
   for (const id of ids) assert.equal(locale(id).language, id)
 })
 
-test('verifies mirrored downloads with the per-asset Electerm checksum', async t => {
+test('verifies downloads with the digest GitHub publishes for the asset', async t => {
   const src = 'win-x64.tar.gz'
-  const name = 'electerm-1.2.3-' + src
+  const name = 'jmterm-1.2.3-' + src
   const digest = createHash('sha256').update('good').digest('hex')
   let body = 'good'
   t.mock.method(require('axios'), 'create', () => ({
     get: async url => {
-      if (url === 'https://electerm.org/sha256/' + name + '.checksum') return { data: digest + '  ' + name }
-      assert.equal(url, 'https://r2.electerm.org/r/' + name)
+      if (url === 'https://api.github.com/repos/jmtorresr/jmterm/releases/tags/v1.2.3') return { data: { tag_name: 'v1.2.3', assets: [{ name, size: 4, digest: 'sha256:' + digest }] } }
+      assert.equal(url, 'https://github.com/jmtorresr/jmterm/releases/download/v1.2.3/' + name)
       return { data: Readable.from([Buffer.from(body)]) }
     }
   }))
-  const run = () => download({ tag: 'v1.2.3', src, mirror: 'r2' }, temporary(t), () => {})
+  const run = () => download({ tag: 'v1.2.3', src }, temporary(t), () => {})
   assert.equal(fs.readFileSync(await run(), 'utf8'), 'good')
   for (body of ['go', 'evil']) await assert.rejects(run, /verification/)
 })
@@ -74,12 +74,12 @@ test('finds flat, wrapped and loose archives and rejects ambiguous layouts', t =
   const dir = temporary(t)
   const root = path.join(dir, 'versioned folder')
   fs.mkdirSync(path.join(root, 'resources/app'), { recursive: true })
-  fs.writeFileSync(path.join(root, 'electerm.exe'), '')
+  fs.writeFileSync(path.join(root, 'jmterm.exe'), '')
   fs.writeFileSync(path.join(root, 'resources/app/package.json'), '{}')
-  assert.equal(archiveRoot(dir, 'electerm.exe'), root)
-  assert.equal(archiveRoot(root, 'electerm.exe'), root)
+  assert.equal(archiveRoot(dir, 'jmterm.exe'), root)
+  assert.equal(archiveRoot(root, 'jmterm.exe'), root)
   fs.cpSync(root, path.join(dir, 'another'), { recursive: true })
-  assert.throws(() => archiveRoot(dir, 'electerm.exe'))
+  assert.throws(() => archiveRoot(dir, 'jmterm.exe'))
 })
 
 test('archive install replaces application resources and preserves adjacent user data', { skip: process.platform === 'darwin' }, t => {
@@ -96,15 +96,15 @@ test('archive install replaces application resources and preserves adjacent user
   fs.writeFileSync(path.join(payload, 'resources/app.asar'), 'new')
   const script = windows ? 'install.ps1' : 'install.sh'
   const copy = path.join(job, script)
-  fs.copyFileSync(require.resolve('@electerm/updater/' + script), copy)
+  fs.copyFileSync(require.resolve('../../app/updater/' + script), copy)
   if (windows) {
     // A GUI-subsystem fixture exits immediately without opening a window.
     execFileSync('powershell.exe', ['-NoProfile', '-Command',
-      "Add-Type -TypeDefinition 'public class Fixture { public static void Main() {} }' -OutputAssembly electerm.exe -OutputType WindowsApplication"
+      "Add-Type -TypeDefinition 'public class Fixture { public static void Main() {} }' -OutputAssembly jmterm.exe -OutputType WindowsApplication"
     ], { cwd: payload })
     execFileSync('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', copy, 'tar.gz', payload, target, '0'], { timeout: 20000 })
   } else {
-    fs.writeFileSync(path.join(payload, 'electerm'), '#!/bin/sh\nexit 0\n', { mode: 0o755 })
+    fs.writeFileSync(path.join(payload, 'jmterm'), '#!/bin/sh\nexit 0\n', { mode: 0o755 })
     execFileSync('/bin/sh', [copy, 'tar.gz', payload, target, '0'])
   }
   assert.equal(fs.readFileSync(path.join(profile, 'settings'), 'utf8'), 'keep')

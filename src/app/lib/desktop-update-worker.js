@@ -1,5 +1,5 @@
-const { prepare } = require('@electerm/updater')
-const { download, format } = require('@electerm/updater/release')
+const { prepare } = require('../updater')
+const { download, format } = require('../updater/release')
 
 process.once('message', async ({ options, dir }) => {
   const controller = new AbortController()

@@ -3,9 +3,7 @@
  */
 
 import fetch from './fetch-from-server'
-import {
-  baseUpdateCheckUrls, packInfo
-} from './constants'
+import { packInfo } from './constants'
 import dayjs from 'dayjs'
 import updateMirrors from './update-mirrors.json'
 import normalizeReleaseTag from './normalize-release-tag'
@@ -23,45 +21,18 @@ async function fetchData (url, options) {
   return fetch(data)
 }
 
-function getInfo (url) {
-  const n = Date.now()
-  const tail = url.includes('?') ? '&_=' + n : '?_=' + n
-  return fetchData(url + tail, {
-    action: 'get-update-info',
-    headers: {
-      'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/59.0.3071.115 Safari/537.36'
-    },
-    timeout: 1000 * 60 * 5
-  })
-    .catch(() => {
-      return null
-    })
+// github.com/<owner>/<repo>/releases -> api.github.com/repos/<owner>/<repo>
+const latestReleaseUrl = packInfo.releases.replace('//github.com/', '//api.github.com/repos/') + '/latest'
+
+function getLatestRelease () {
+  return fetchData(latestReleaseUrl, {
+    headers: { Accept: 'application/vnd.github+json', 'User-Agent': packInfo.name }
+  }).catch(() => null)
 }
 
-export async function getLatestReleaseVersion (n) {
-  let q = ''
-  if (n) {
-    const { store } = window
-    const info = {
-      load_time: store.loadTime,
-      bookmark_count: store.bookmarks.length,
-      lang: store.config.language,
-      sync_with_github: !!store.config.syncSetting?.githubGistId,
-      sync_with_gitee: !!store.config.syncSetting?.giteeGistId,
-      version: packInfo.version,
-      installSrc: store.installSrc,
-      n: Date.now()
-    }
-    q = Object.keys(info).reduce((p, k, i) => {
-      const pre = i ? '&' : '?'
-      return p + pre + k + '=' + encodeURIComponent(info[k])
-    }, '')
-  }
-  const versionFile = window.et.versionFile || 'version.html'
-  for (const base of baseUpdateCheckUrls) {
-    const tag = normalizeReleaseTag(await getInfo(`${base}/${versionFile}${q}`))
-    if (tag) return { tag_name: tag }
-  }
+export async function getLatestReleaseVersion () {
+  const tag = normalizeReleaseTag((await getLatestRelease())?.tag_name)
+  if (tag) return { tag_name: tag }
 }
 
 export function getDownloadUrl (browserDownloadUrl, mirror) {
@@ -72,20 +43,12 @@ export function getDownloadUrl (browserDownloadUrl, mirror) {
 
 export async function getLatestReleaseInfo () {
   const { installSrc } = window.store
-  const src = installSrc ? '?src=' + encodeURIComponent(installSrc) : ''
-  let url = `${baseUpdateCheckUrls[0]}/data/electerm-github-release.json${src}`
-  let res = await getInfo(url)
-  if (!res?.release?.body) {
-    url = `${baseUpdateCheckUrls[1]}/data/electerm-github-release.json${src}`
-    res = await getInfo(url)
-  }
-  if (!res || !res.release) {
-    return undefined
-  }
-  const asset = (res.release.assets || []).find(r => installSrc && r.name.endsWith('-' + installSrc))
+  const release = await getLatestRelease()
+  if (!release?.tag_name) return undefined
+  const asset = (release.assets || []).find(r => installSrc && r.name.endsWith('-' + installSrc))
   return {
-    body: res.release.body,
-    date: dayjs(res.release.published_at).format('YYYY-MM-DD'),
+    body: release.body || '',
+    date: dayjs(release.published_at).format('YYYY-MM-DD'),
     browserDownloadUrl: asset ? asset.browser_download_url : ''
   }
 }

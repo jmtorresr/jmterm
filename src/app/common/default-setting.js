@@ -92,7 +92,7 @@ module.exports = exports.default = {
   terminalBell: 'tabIcon',
   agentCompletionNotification: true,
   agentNotificationSound: true,
-  onlyShowTitleInTab: false,
+  showAddressInTab: false,
   unseenTabOutput: 'temporary',
   disableConfirmForLargeClipboardContent: false,
   doubleClickToOpenBookmark: false,

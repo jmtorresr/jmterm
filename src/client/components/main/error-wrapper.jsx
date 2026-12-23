@@ -18,16 +18,16 @@ const os = isMac ? 'mac' : isWin ? 'windows' : 'linux'
 const isVersion2OrAbove = compare(version, '2.0.0') >= 0
 
 const userDataPath = {
-  mac: '~/Library/Application\\ Support/electerm/users/default_user',
-  linux: '~/.config/electerm/users/default_user',
+  mac: '~/Library/Application\\ Support/jmterm/electerm/users/default_user',
+  linux: '~/.config/jmterm/electerm/users/default_user',
   windows: 'C:\\Users\\your-user-name\\AppData\\Roaming\\electerm\\users\\default_user'
 }
 
 const troubleshootContent = {
   runInCommandLine: {
-    mac: '/Applications/electerm.app/Contents/MacOS/electerm',
-    linux: 'path/to/electerm',
-    windows: 'path\\to\\electerm.exe'
+    mac: '/Applications/jmterm.app/Contents/MacOS/jmterm',
+    linux: 'path/to/jmterm',
+    windows: 'path\\to\\jmterm.exe'
   },
   clearConfig: {
     mac: isVersion2OrAbove
@@ -41,9 +41,9 @@ const troubleshootContent = {
       : `Delete ${userDataPath.windows}\\electerm.data.nedb`
   },
   backupData: {
-    mac: `cp -r ${userDataPath.mac} ~/Desktop/electerm_backup_${Date.now()}`,
-    linux: `cp -r ${userDataPath.linux} ~/Desktop/electerm_backup_${Date.now()}`,
-    windows: `xcopy "${userDataPath.windows}\\*" "%USERPROFILE%\\Desktop\\electerm_backup_${Date.now()}" /E /I`
+    mac: `cp -r ${userDataPath.mac} ~/Desktop/jmterm_backup_${Date.now()}`,
+    linux: `cp -r ${userDataPath.linux} ~/Desktop/jmterm_backup_${Date.now()}`,
+    windows: `xcopy "${userDataPath.windows}\\*" "%USERPROFILE%\\Desktop\\jmterm_backup_${Date.now()}" /E /I`
   }
 }
 
@@ -84,7 +84,7 @@ export default class ErrorBoundary extends React.PureComponent {
     return (
       <div className='pd1y wordbreak'>
         <h2>{e('troubleShoot')}</h2>
-        <p>Electerm Version: {packInfo.version}, OS: {os}</p>
+        <p>jmterm version: {packInfo.version}, OS: {os}</p>
         {
           Object.keys(troubleshootContent).map((k, i) => {
             const v = troubleshootContent[k]
@@ -113,17 +113,6 @@ export default class ErrorBoundary extends React.PureComponent {
       <>
         <div className='pd1b'>
           <Link to={bugUrl}>{e('bugReport')}</Link>
-        </div>
-        <div className='pd1b'>
-          <span>Contact author: </span>
-          <Link to='mailto:zxdong@gmail.com'>zxdong@gmail.com</Link>
-        </div>
-        <div className='pd3y'>
-          <img
-            src='https://electerm.org/electerm-wechat-group-qr.jpg'
-            className='mwm-100'
-            width={200}
-          />
         </div>
       </>
     )

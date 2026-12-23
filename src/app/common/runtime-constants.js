@@ -18,16 +18,16 @@ const iconPath = resolve(
   __dirname,
   (
     isDev
-      ? '../../../node_modules/@electerm/electerm-resource/res/imgs/electerm-round-128x128.png'
-      : '../assets/images/electerm-round-128x128.png'
+      ? '../../client/brand/jmterm-round-128x128.png'
+      : '../assets/images/jmterm-round-128x128.png'
   )
 )
 const trayIconPath = resolve(
   __dirname,
   (
     isDev
-      ? '../../../node_modules/@electerm/electerm-resource/tray-icons/electerm-tray.png'
-      : '../assets/images/electerm-tray.png'
+      ? '../../client/brand/jmterm-tray.png'
+      : '../assets/images/jmterm-tray.png'
   )
 )
 const extIconPath = isDev

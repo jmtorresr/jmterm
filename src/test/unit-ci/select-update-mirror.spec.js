@@ -10,26 +10,14 @@ test('browser downloads and desktop updates use the same mirrors', () => {
 
 const options = { tag: 'v5.15.0', src: 'win-x64-portable.tar.gz' }
 
-test('selects the first mirror delivering a complete binary sample and stops competing requests', async t => {
-  let probeSignal
+test('only downloads from the jmterm repository', async t => {
   const calls = []
-  t.mock.method(axios, 'get', async (url, config) => {
+  t.mock.method(axios, 'get', async url => {
     calls.push(url)
-    assert.equal(config.headers.Range, 'bytes=0-262143')
-    probeSignal = config.signal
-    if (url.startsWith('https://github.com')) {
-      return { status: 200, headers: { 'content-type': 'text/html' }, data: Readable.from([Buffer.alloc(262144)]) }
-    }
-    if (url.startsWith('https://atomgit.com')) {
-      return { status: 206, headers: { 'content-range': 'bytes 0-262143/999999' }, data: Readable.from([Buffer.alloc(262144)]) }
-    }
-    return new Promise((resolve, reject) => config.signal.addEventListener('abort', () => reject(new Error('aborted'))))
+    return { status: 206, headers: { 'content-range': 'bytes 0-262143/999999' }, data: Readable.from([Buffer.alloc(262144)]) }
   })
-  assert.equal(await selectMirror({ ...options, signal: new AbortController().signal }), 'atomgit')
-  assert.equal(calls.length, 5)
-  assert.ok(calls.includes('https://r2.electerm.org/r/electerm-5.15.0-win-x64-portable.tar.gz'))
-  assert.ok(calls.every(url => url.includes('electerm-5.15.0-win-x64-portable.tar.gz')))
-  assert.ok(probeSignal.aborted)
+  assert.equal(await selectMirror({ ...options, signal: new AbortController().signal }), 'github')
+  assert.deepEqual(calls, ['https://github.com/jmtorresr/jmterm/releases/download/v5.15.0/jmterm-5.15.0-win-x64-portable.tar.gz'])
 })
 
 test('uses GitHub if no mirror supplies a full sample', async t => {
@@ -46,5 +34,5 @@ test('cancelling the speed test prevents fallback and aborts all probes', async 
   const result = selectMirror({ ...options, signal: controller.signal })
   controller.abort()
   await assert.rejects(result, /cancelled/)
-  assert.equal(aborted, 5)
+  assert.equal(aborted, 1)
 })

@@ -25,6 +25,8 @@ import {
   terminalSpiceType
 } from '../../common/constants'
 import { refs } from '../common/ref'
+import { getRunTargets, setConfirmedBroadcast } from '../../common/production-guard.js'
+import { confirmProduction } from '../production-guard/production-confirm'
 import DragHandle from '../common/drag-handle'
 import sanitizeFilename from '../../common/sanitize-filename.js'
 import { getRightClickBehavior } from '../../common/right-click-behavior.js'
@@ -444,10 +446,21 @@ export default class SessionWrapper extends Component {
     window.store.toggleSessFullscreen(true, this.props.tab.id)
   }
 
-  toggleBroadcastInput = () => {
-    this.setState({
-      broadcastInput: !this.state.broadcastInput
-    })
+  toggleBroadcastInput = async () => {
+    const { id } = this.props.tab
+    const broadcastInput = !this.state.broadcastInput
+    if (broadcastInput) {
+      const { store } = window
+      // broadcast reaches every open terminal, not only the visible ones
+      const { targets, needsConfirm } = getRunTargets(store.tabs.map(t => t.id), store)
+      if (needsConfirm && !await confirmProduction(targets)) {
+        return
+      }
+      setConfirmedBroadcast(id, targets)
+    } else {
+      setConfirmedBroadcast(id)
+    }
+    this.setState({ broadcastInput })
   }
 
   toggleKeepalive = () => {

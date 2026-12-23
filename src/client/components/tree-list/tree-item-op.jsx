@@ -5,7 +5,8 @@ import {
   EllipsisOutlined,
   FolderAddOutlined,
   FolderOpenOutlined,
-  RightSquareOutlined
+  RightSquareOutlined,
+  WarningOutlined
 } from '@ant-design/icons'
 import {
   Button,
@@ -100,6 +101,11 @@ export default function TreeItemOp (props) {
             icon: <FolderOpenOutlined />,
             label: e('openAll'),
             onClick: handleOpenAll
+          }, {
+            key: 'toggle-production',
+            icon: <WarningOutlined />,
+            label: e(item.production ? 'unmarkProduction' : 'markProduction'),
+            onClick: () => window.store.toggleProductionGroup(item.id)
           }]
         }}
       >

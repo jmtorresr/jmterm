@@ -16,7 +16,7 @@ export const commonSettingToggles = [
   'switchTabOnHover',
   'doubleClickToOpenBookmark',
   'disableTabIndex',
-  'onlyShowTitleInTab',
+  'showAddressInTab',
   'disableShortcutBar',
   'autoDistributeTabsWhenLayoutChange',
   'debug'

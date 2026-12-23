@@ -28,6 +28,7 @@ const e = window.translate
 export default function LeftSidebarIcons (props) {
   const {
     iconIds,
+    openedSideBar,
     handleClickBookmark,
     onNewSsh,
     openSetting,
@@ -50,11 +51,10 @@ export default function LeftSidebarIcons (props) {
       <SideIcon
         key='newBookmark'
         title={e('newBookmark')}
+        label={e('sideNew')}
+        onClick={onNewSsh}
       >
-        <PlusCircleOutlined
-          className='font22 iblock control-icon'
-          onClick={onNewSsh}
-        />
+        <PlusCircleOutlined className='font20 iblock control-icon' />
       </SideIcon>
     ),
     quickConnect: (
@@ -64,36 +64,35 @@ export default function LeftSidebarIcons (props) {
         trigger='click'
         placement='right'
       >
-        <div
-          className='control-icon-wrap'
+        <SideIcon
           title={e('quickConnect')}
+          label={e('sideConnect')}
         >
           <ThunderboltOutlined className='font20 iblock control-icon' />
-        </div>
+        </SideIcon>
       </Popover>
     ),
     bookmarks: (
       <SideIcon
         key='bookmarks'
         title={e(settingMap.bookmarks)}
-        active={bookmarksActive}
+        label={e('sideServers')}
+        className='bookmark-sidebar-toggle'
+        active={bookmarksActive || openedSideBar === 'bookmarks'}
+        onClick={handleClickBookmark}
       >
-        <BookOutlined
-          onClick={handleClickBookmark}
-          className='font20 iblock control-icon bookmark-sidebar-toggle'
-        />
+        <BookOutlined className='font20 iblock control-icon' />
       </SideIcon>
     ),
     terminalThemes: (
       <SideIcon
         key='terminalThemes'
         title={e(settingMap.terminalThemes)}
+        label={e('sideThemes')}
         active={themeActive}
+        onClick={openTerminalThemes}
       >
-        <PictureOutlined
-          className='font20 iblock pointer control-icon'
-          onClick={openTerminalThemes}
-        />
+        <PictureOutlined className='font20 iblock control-icon' />
       </SideIcon>
     ),
     setting: (
@@ -101,33 +100,23 @@ export default function LeftSidebarIcons (props) {
         key='setting'
         title={e(settingMap.setting)}
         active={settingActive}
+        onClick={openSetting}
       >
-        <SettingOutlined
-          className='iblock font20 control-icon'
-          onClick={openSetting}
-        />
+        <SettingOutlined className='iblock font20 control-icon' />
       </SideIcon>
     ),
     settingSync: (
       <SideIcon
         key='settingSync'
         title={e('settingSync')}
+        label={e('sideSync')}
         active={syncActive}
+        aria-busy={isSyncingSetting}
+        onClick={openSettingSync}
       >
         <Badge
           count={isSyncingSetting && <PieChartFilled spin className='font12 color-green' aria-hidden />}
           className='control-icon'
-          role='button'
-          tabIndex={0}
-          aria-label={e('settingSync')}
-          aria-busy={isSyncingSetting}
-          onClick={openSettingSync}
-          onKeyDown={event => {
-            if (event.key === 'Enter' || event.key === ' ') {
-              event.preventDefault()
-              openSettingSync()
-            }
-          }}
         >
           <CloudSyncOutlined className='iblock font20' />
         </Badge>
@@ -138,6 +127,7 @@ export default function LeftSidebarIcons (props) {
         key='widgets'
         title={e('widgets')}
         active={widgetsActive}
+        onClick={openWidgetsModal}
       >
         <Badge
           count={widgetInstancesLength}
@@ -146,10 +136,7 @@ export default function LeftSidebarIcons (props) {
           color='green'
           overflowCount={99}
         >
-          <AppstoreOutlined
-            className='iblock font20 control-icon'
-            onClick={openWidgetsModal}
-          />
+          <AppstoreOutlined className='iblock font20 control-icon' />
         </Badge>
       </SideIcon>
     )

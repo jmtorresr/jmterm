@@ -43,6 +43,9 @@ import BookmarkFromHistoryModal from '../bookmark-form/bookmark-from-history-mod
 import '../bookmark-form/bookmark-shared.styl'
 import AutoSync from '../setting-sync/auto-sync'
 import { TransferConfirmation } from '../setting-sync/transfer-confirmation'
+// not lazy: keys typed while a chunk loads would go to the focused terminal
+import QuickOpen from '../quick-open/quick-open'
+import ProductionConfirm from '../production-guard/production-confirm'
 import BatchOpRunner from '../batch-op/batch-op-runner'
 import UnixTimestampTooltip from '../terminal/unix-timestamp-tooltip'
 import ImportProgress from '../common/import-progress.jsx'
@@ -439,6 +442,10 @@ export default auto(function Index (props) {
             onLoadError={() => { store.workspaceSaveModalVisible = false }}
           />
         )}
+        {store.quickOpenVisible && (
+          <QuickOpen store={store} />
+        )}
+        <ProductionConfirm store={store} />
         <BookmarkFromHistoryModal />
         {/* opened by the AI agent's export_bookmarks tool, see
             components/bookmark-export */}

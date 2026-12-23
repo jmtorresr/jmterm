@@ -95,7 +95,7 @@ export default {
   switchTabOnHover: false,
   tabDoubleClickAction: 'duplicate',
   disableTabIndex: false,
-  onlyShowTitleInTab: false,
+  showAddressInTab: false,
   unseenTabOutput: 'temporary',
   useTerminalControlledTitle: false,
   disableShortcutBar: false,

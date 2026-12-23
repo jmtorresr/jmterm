@@ -242,7 +242,7 @@ test('a short OSC program name stays visible ahead of a long SSH session name', 
     await waitTerminalReady(page)
     const id = await page.evaluate(() => {
       const { store } = window
-      store.setConfig({ useTerminalControlledTitle: true, hideIP: false, onlyShowTitleInTab: false })
+      store.setConfig({ useTerminalControlledTitle: true, hideIP: false, showAddressInTab: true })
       const id = store.activeTabId
       store.updateTab(id, {
         type: 'ssh',

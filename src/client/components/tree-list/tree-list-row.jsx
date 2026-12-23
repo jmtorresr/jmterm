@@ -1,4 +1,5 @@
 import { memo } from 'react'
+import classnames from 'classnames'
 import TreeExpander from './tree-expander'
 import TreeListItem from './tree-list-item'
 import TreeItemOp from './tree-item-op'
@@ -8,6 +9,8 @@ import {
   treeIndentPx
 } from './tree-list-layout'
 import createName from '../../common/create-title'
+
+const e = window.translate
 
 // memoized: VirtualTreeList re-renders every scroll frame and re-invokes
 // renderItem for the whole visible window; without memo each row (including
@@ -20,6 +23,8 @@ function TreeListRow (props) {
     keyword,
     expanded,
     activeItemId,
+    currentItemId,
+    hideIP,
     selectedRowKey,
     staticList,
     leftSidePanelWidth,
@@ -44,6 +49,11 @@ function TreeListRow (props) {
     item?.bookmarkIds?.length ||
     item?.bookmarkGroupIds?.length
   )
+  const rowClass = classnames('tree-list-row', {
+    'is-hidden': isHidden,
+    'is-production': row.production,
+    'is-current': !isGroup && item.id === currentItemId
+  })
   // `path` is the ancestor chain built by buildVisibleTreeRows; joined here so
   // TreeListItem's memo comparison stays a string comparison (the row objects
   // are rebuilt on every render, an array prop would never compare equal).
@@ -63,6 +73,10 @@ function TreeListRow (props) {
     itemDescription: item?.description,
     itemLevel: item?.level,
     itemPath,
+    itemMeta: isGroup
+      ? (item?.production ? e('production') : String(row.count || ''))
+      : '',
+    hideIP,
     indentCapped: isTreeIndentCapped(depth),
     leftSidePanelWidth,
     staticList,
@@ -86,7 +100,7 @@ function TreeListRow (props) {
   if (!isGroup) {
     return (
       <div
-        className={`tree-list-row${isHidden ? ' is-hidden' : ''}`}
+        className={rowClass}
         style={{ paddingLeft: treeIndentPx(depth) }}
       >
         <TreeListItem {...itemProps} />
@@ -110,7 +124,7 @@ function TreeListRow (props) {
   const groupPadding = treeGroupPaddingPx(depth)
   return (
     <div
-      className={`tree-list-row${isHidden ? ' is-hidden' : ''}`}
+      className={rowClass}
       style={{ paddingLeft: groupPadding }}
     >
       <div className='tree-list-row-group'>

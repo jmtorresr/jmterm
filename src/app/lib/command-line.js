@@ -29,60 +29,60 @@ function parseCommandLine (argv, options) {
 
   prog
     .version(version)
-    .name('electerm')
+    .name('jmterm')
     .usage('[options] sshServer')
     .description(`
 ### Connect ssh server from command line examples:
-- electerm user@xx.com
-- electerm user@xx.com:22
-- electerm --password password --set-env "SECRET=xxx USER=hhhh" user@xx.com:22
-- electerm -l user -P 22 -i /path/to/private-key -pw password xx.com -T -t "XX Server"
+- jmterm user@xx.com
+- jmterm user@xx.com:22
+- jmterm --password password --set-env "SECRET=xxx USER=hhhh" user@xx.com:22
+- jmterm -l user -P 22 -i /path/to/private-key -pw password xx.com -T -t "XX Server"
 
 ### Other params examples:
 - server port:
-electerm -sp 30976
+jmterm -sp 30976
 - load and run batch operation from json file:
-electerm -bo "/home/root/works.json"
+jmterm -bo "/home/root/works.json"
 - open a .vv connection file (virt-viewer / Proxmox SPICE), connecting at once:
-electerm /path/to/console.vv
+jmterm /path/to/console.vv
 
 ### Connect an MCP client
 For unattended setup, generate a random key and put it in a private mcp.json:
   {"apiKey": "<replace with your random key>"}
 Quit Electerm, then start it with:
-  electerm --mcp --mcp-config-file ./mcp.json
+  jmterm --mcp --mcp-config-file ./mcp.json
 After unlock, connect the client to http://127.0.0.1:30837/mcp (default)
 using Streamable HTTP. Send the same key on each request:
   Authorization: Bearer <apiKey>
 
-With electerm --mcp alone, Electerm reuses the saved key or generates one.
+With jmterm --mcp alone, jmterm reuses the saved key or generates one.
 For interactive setup, open Widgets, select the running MCP Server and use
 Copy URL to give the client the authenticated URL.
 MCP Auto Run uses its saved settings. Multi-instance mode skips CLI startup.
 
 ### other connection types
 - telnet:
-electerm -tp "telnet" -opts '{"host":"192.168.1.1","port":21","username":"root","password":"123456"}'
-- rdp: electerm -tp "rdp" -opts '{"host":"192.168.1.1","port":3389","username":"root","password":"123456"}'
-- vnc: electerm -tp "vnc" -opts '{"host":"192.168.1.1","port":3389","username":"root","password":"123456"}'
-- serial: electerm -tp "serial" -opts '{"port":"COM1","baudRate":115200,"dataBits":8,"stopBits":1,"parity":"none"}'
-- local: electerm -tp "local" -opts '{"title": "local terminal"}'
+jmterm -tp "telnet" -opts '{"host":"192.168.1.1","port":21","username":"root","password":"123456"}'
+- rdp: jmterm -tp "rdp" -opts '{"host":"192.168.1.1","port":3389","username":"root","password":"123456"}'
+- vnc: jmterm -tp "vnc" -opts '{"host":"192.168.1.1","port":3389","username":"root","password":"123456"}'
+- serial: jmterm -tp "serial" -opts '{"port":"COM1","baudRate":115200,"dataBits":8,"stopBits":1,"parity":"none"}'
+- local: jmterm -tp "local" -opts '{"title": "local terminal"}'
 
 ### Environment variables:
 - DATA_PATH:
-DATA_PATH=/custom/path/to/electerm-data electerm
+DATA_PATH=/custom/path/to/electerm-data jmterm
 
 - NO_PROXY_SERVER:
-NO_PROXY_SERVER=1 electerm
+NO_PROXY_SERVER=1 jmterm
 
 - PROXY_BYPASS_LIST:
-PROXY_BYPASS_LIST="127.0.0.1, 127.0.0.1" electerm
+PROXY_BYPASS_LIST="127.0.0.1, 127.0.0.1" jmterm
 
 - PROXY_PAC_URL:
-PROXY_PAC_URL="http://proxy.example.com/pac" electerm
+PROXY_PAC_URL="http://proxy.example.com/pac" jmterm
 
 - PROXY_SERVER:
-PROXY_SERVER="socks5://127.0.0.1:1080" electerm
+PROXY_SERVER="socks5://127.0.0.1:1080" jmterm
 `)
     .option('-t, --title [Tab Name]', 'Specify the title of the new tab')
     .option('-l, --user <user>', 'specify a login name')

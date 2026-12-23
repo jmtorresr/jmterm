@@ -2,7 +2,6 @@ import {
   GithubOutlined,
   GlobalOutlined,
   HighlightOutlined,
-  HomeOutlined,
   UserOutlined,
   InfoCircleOutlined,
   AlignLeftOutlined,
@@ -72,10 +71,8 @@ export default auto(function InfoModal ({ installSrc, upgradeInfo, infoModalTab,
     privacyNoticeLink,
     author: {
       name: authorName,
-      email,
       url: authorUrl
     },
-    homepage,
     bugs: {
       url: bugReportLink
     },
@@ -87,7 +84,6 @@ export default auto(function InfoModal ({ installSrc, upgradeInfo, infoModalTab,
   const link = releaseLink.replace('/releases', '')
   const logoMask = `url("${logoPath2}")`
   const aboutRows = [
-    { icon: <HomeOutlined />, title: e('homepage'), to: homepage },
     { icon: <GithubOutlined />, title: 'GitHub', to: link },
     { icon: <HighlightOutlined />, title: e('changeLog'), to: releaseLink },
     { icon: <AlignLeftOutlined />, title: 'Docs', to: docsLink },
@@ -95,7 +91,8 @@ export default auto(function InfoModal ({ installSrc, upgradeInfo, infoModalTab,
     { icon: <GlobalOutlined />, title: `${e('language')} repo`, to: languageRepo },
     { icon: <CloudOutlined />, title: 'electerm Online', to: electermOnline },
     { icon: <HeartOutlined />, title: e('sponsorElecterm'), to: sponsorLink },
-    { icon: <UserOutlined />, title: authorName, sub: email, to: authorUrl },
+    { icon: <GithubOutlined />, title: e('basedOnElecterm'), to: 'https://github.com/electerm/electerm' },
+    { icon: <UserOutlined />, title: authorName, sub: e('electermAuthor'), to: authorUrl },
     { icon: <InfoCircleOutlined />, title: e('privacyNotice'), to: privacyNoticeLink }
   ]
   const { checkingRemoteVersion, upgrading, noUpdateMessage, noUpdateMessageExpires } = upgradeInfo
@@ -112,7 +109,7 @@ export default auto(function InfoModal ({ installSrc, upgradeInfo, infoModalTab,
               </span>
               <small>{version}</small>
             </div>
-            <p>{e('desc')}</p>
+            <p>{e('unofficialNotice')}</p>
             <div className='info-meta'>
               <RunningTime />
               {installSrc && <span><InfoCircleOutlined /> {installSrc}</span>}

@@ -17,6 +17,8 @@ import {
 } from 'antd'
 import { TabSelectList } from './tab-select'
 import { refs } from '../common/ref'
+import { getRunTargets } from '../../common/production-guard.js'
+import { confirmProduction } from '../production-guard/production-confirm'
 import {
   terminalWebType,
   terminalRdpType,
@@ -46,14 +48,19 @@ export default auto(function MultiTabRunModal (props) {
     onSelectAll: store.selectAllBatchInputTabs,
     onSelectNone: store.selectNoneBatchInputTabs
   }
-  function handleRun () {
+  async function handleRun () {
+    // only the terminals listed here, never a web or remote desktop tab
+    const tabIds = selectedTabIds.filter(id => tabs.some(t => t.id === id))
+    const { targets, needsConfirm } = getRunTargets(tabIds, window.store)
+    if (needsConfirm && !await confirmProduction(targets, preview || cmd)) {
+      return
+    }
     if (onRun) {
-      // only the terminals listed here, never a web or remote desktop tab
-      onRun(selectedTabIds.filter(id => tabs.some(t => t.id === id)))
+      onRun(tabIds)
       onClose()
       return
     }
-    selectedTabIds.map(id => {
+    tabIds.map(id => {
       return refs.get('term-' + id)
     }).forEach(term => {
       term?.batchInput(cmd)

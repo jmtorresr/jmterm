@@ -35,6 +35,15 @@
   > :not(.elli)
     flex-shrink 0
 
+.tree-item-meta
+  margin-left auto
+  padding-left 8px
+  font-size 11px
+  font-weight normal
+  color unquote('color-mix(in srgb, var(--text) 68%, var(--main))')
+  &.is-production
+    color #ff9592
+
 // rows the indent cap stopped moving right (see tree-list-layout.js): a small
 // chevron so depth-6 and depth-9 do not read as siblings
 .tree-item-depth-mark
@@ -148,6 +157,8 @@
   box-sizing border-box
   width 100%
   position relative
+  &.is-current
+    background unquote('color-mix(in srgb, var(--primary) 32%, var(--main))')
   &.is-hidden
     visibility hidden
 
@@ -202,3 +213,8 @@
 .tree-item-op-wrap.is-active
 .is-touch-device .tree-item-op-wrap
   display flex
+
+// the action icons take its place, the row tooltip still has it
+.tree-list-row:hover:has(.tree-item-op-wrap)
+  .session-label-address
+    display none

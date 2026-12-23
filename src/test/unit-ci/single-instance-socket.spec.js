@@ -147,7 +147,7 @@ test('win32 keeps using a named pipe, not a filesystem socket', { skip: !isWin }
   const server = single.startSocketServer(() => {})
   t.after(() => app.emit('will-quit'))
   await once(server, 'listening')
-  assert.equal(server.address(), '\\\\.\\pipe\\electerm-test-instance-lock')
+  assert.equal(server.address(), '\\\\.\\pipe\\electerm-instance-lock')
 })
 
 test('a stale socket from a previous run does not stop the server', { skip: isWin }, async t => {

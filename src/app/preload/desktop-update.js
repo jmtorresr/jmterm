@@ -6,7 +6,7 @@ window.addEventListener('DOMContentLoaded', () => {
     document.documentElement.lang = language.replace('_', '-')
     document.documentElement.dir = language === 'ar_ar' ? 'rtl' : 'ltr'
     document.querySelector('button').textContent = cancel
-    document.querySelector('h1').textContent = 'Electerm ' + tag
+    document.querySelector('h1').textContent = 'jmterm ' + tag
     document.getElementById('status').textContent = status
     const bar = document.getElementById('progress')
     if (percent === undefined) bar.removeAttribute('value')

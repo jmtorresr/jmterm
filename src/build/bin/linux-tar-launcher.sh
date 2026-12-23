@@ -2,7 +2,7 @@
 set -eu
 dir=$(dirname "$(readlink -f "$0")")
 helper="$dir/chrome-sandbox"
-cached=/var/lib/electerm-sandbox/@VARIANT@
+cached=/var/lib/jmterm-sandbox/@VARIANT@
 
 valid_helper() {
   [ -f "$1" ] && [ -x "$1" ] && [ "$(stat -Lc '%u:%a' "$1")" = 0:4755 ] &&
@@ -23,4 +23,4 @@ ELECTERM_SETUP
   valid_helper "$cached" || { echo 'Electerm sandbox setup did not complete.' >&2; exit 1; }
   ln -sfnT "$cached" "$helper"
 fi
-exec "$dir/electerm-bin" "$@"
+exec "$dir/jmterm-bin" "$@"

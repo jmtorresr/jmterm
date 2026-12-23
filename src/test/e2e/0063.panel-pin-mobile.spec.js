@@ -118,18 +118,18 @@ test('panel pin and drawer behaviour follow isMobile', async () => {
     assert.equal(desktop.rightPin, 1)
     assert.ok(desktop.rootClasses.includes('is-desktop'))
     // desktop keeps both resize handles and the stored widths: the left panel
-    // starts at the 43px icon bar and is 300px wide, the right one is 500px and
+    // starts at the 72px icon bar and is 300px wide, the right one is 500px and
     // stops above the 36px footer
     assert.deepEqual(await drawer(), {
       viewport: 1200,
-      left: { left: 43, top: 36, width: 300, height: 764 },
+      left: { left: 72, top: 36, width: 300, height: 764 },
       right: { left: 700, top: 36, width: 500, height: 728 },
       leftHandle: 1,
       rightHandle: 1
     })
     // unpinned: the overlay clears the footer, the open left panel pushes the
-    // footer to 43 + 300 (footer-entry.jsx sets that inline)
-    assert.deepEqual(await geometry(), { footerLeft: 343, panelBottom: 764 })
+    // footer to 72 + 300 (footer-entry.jsx sets that inline)
+    assert.deepEqual(await geometry(), { footerLeft: 372, panelBottom: 764 })
     await checkTabClearance()
 
     await page.evaluate(() => {
@@ -152,7 +152,7 @@ test('panel pin and drawer behaviour follow isMobile', async () => {
     assert.equal(mobile.rightPin, 0)
     assert.ok(!mobile.rootClasses.includes('pinned'))
     // both panels are full-screen drawers: they span the viewport from 0 to the
-    // right edge — the left one covers the 43px icon bar too — run all the way
+    // right edge — the left one covers the 72px icon bar too — run all the way
     // to the bottom edge (footer included) and render no resize handle
     assert.deepEqual(await drawer(), {
       viewport: 375,
@@ -220,9 +220,9 @@ test('panel pin and drawer behaviour follow isMobile', async () => {
     assert.equal(stalePin.afterOpen, 'bookmarks')
     assert.equal(stalePin.afterSecondCall, '')
     assert.equal(stalePin.afterThirdCall, 'history')
-    // mobile keeps the static footer offset from footer.styl: 43 (icon bar)
+    // mobile keeps the static footer offset from footer.styl: 72 (icon bar)
     // + 1 (border), i.e. no panel width reserved
-    assert.equal(stalePin.footerLeft, 44)
+    assert.equal(stalePin.footerLeft, 73)
     assert.equal(stalePin.pins, 0)
 
     // --- back to desktop: the pin controls return, the widths survived the
@@ -237,7 +237,7 @@ test('panel pin and drawer behaviour follow isMobile', async () => {
     assert.ok(back.rootClasses.includes('pinned'))
     assert.deepEqual(await drawer(), {
       viewport: 1200,
-      left: { left: 43, top: 36, width: 300, height: 764 },
+      left: { left: 72, top: 36, width: 300, height: 764 },
       right: { left: 700, top: 0, width: 500, height: 800 },
       leftHandle: 1,
       rightHandle: 1
@@ -341,7 +341,7 @@ test('keyboard resizing keeps side panel handles inside a narrow desktop window'
       Object.assign(window.store, {
         _leftSideBarOpen: true,
         _rightPanelWidth: 900,
-        _leftSidePanelWidth: 560,
+        _leftSidePanelWidth: 540,
         rightPanelVisible: true
       })
     })
@@ -367,7 +367,7 @@ test('keyboard resizing keeps side panel handles inside a narrow desktop window'
     // The desktop handle is mounted but hidden until the pin renders.
     await left.waitFor({ state: 'visible' })
     await left.press('Shift+ArrowRight')
-    assert.equal(await page.evaluate(() => window.store._leftSidePanelWidth), 620 - 43)
+    assert.equal(await page.evaluate(() => window.store._leftSidePanelWidth), 620 - 72)
     const box = await left.boundingBox()
     assert.ok(box.x + box.width <= 620)
   } finally {

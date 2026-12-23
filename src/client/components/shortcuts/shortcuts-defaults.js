@@ -48,6 +48,11 @@ export default () => {
       shortcutMac: 'meta+n'
     },
     {
+      name: 'app_quickOpen',
+      shortcut: 'ctrl+shift+k',
+      shortcutMac: 'meta+shift+k'
+    },
+    {
       name: 'app_newTab',
       shortcut: 'alt+q',
       shortcutMac: 'alt+q'

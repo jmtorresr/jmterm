@@ -112,6 +112,22 @@ export function buildVisibleTreeRows ({
   // tooltip shows it, which is what keeps a capped indent readable — a row at
   // the indent ceiling looks like a sibling of the level above it, the tooltip
   // still says where it actually lives.
+  // sessions in a group and its subgroups, shown next to its name
+  const countCache = new Map()
+  const countBookmarks = (group) => {
+    if (!group) {
+      return 0
+    }
+    if (!countCache.has(group.id)) {
+      // set first, so a group that contains itself does not recurse
+      countCache.set(group.id, 0)
+      const own = (group.bookmarkIds || []).filter(id => bookmarksMap.has(id)).length
+      countCache.set(group.id, (group.bookmarkGroupIds || [])
+        .reduce((sum, id) => sum + countBookmarks(getGroup(id)), own))
+    }
+    return countCache.get(group.id)
+  }
+
   const visitGroup = (group, parent, path = []) => {
     if (
       !group ||
@@ -132,7 +148,10 @@ export function buildVisibleTreeRows ({
       ownerId: parent?.item.id,
       parentId: parent ? parent.parentId + '#' + parent.item.id : '',
       depth,
-      path
+      path,
+      count: countBookmarks(group),
+      // subgroups inherit the mark, see common/production-guard.js
+      production: Boolean(group.production || parent?.production)
     }
     rows.push(row)
 
@@ -168,7 +187,8 @@ export function buildVisibleTreeRows ({
         ownerId: group.id,
         parentId: nextParentId,
         depth,
-        path: groupPath
+        path: groupPath,
+        production: row.production
       })
       if (hasFilter) {
         matchedRowKeys.push(key)

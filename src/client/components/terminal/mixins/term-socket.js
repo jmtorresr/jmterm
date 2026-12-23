@@ -34,6 +34,7 @@ import {
 import { decideSessionEnd } from '../session-end.js'
 import { openBookmarkSession } from '../../../common/bookmark-password.js'
 import getSourceBookmark from '../../../common/get-source-bookmark.js'
+import { canBroadcastTo } from '../../../common/production-guard.js'
 import { serialEncoding } from '../../bookmark-form/common/encodes.js'
 
 function isPassiveMouseMotion (data) {
@@ -453,7 +454,8 @@ export const socketMixin = {
       if (
         refId !== this.id &&
         refId.startsWith('term-') &&
-        this.canReceiveBroadcast(termRef)
+        this.canReceiveBroadcast(termRef) &&
+        canBroadcastTo(this.props.tab.id, termRef.props.tab, window.store)
       ) {
         termRef.socket.send(data)
       }

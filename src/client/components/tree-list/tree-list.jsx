@@ -709,6 +709,8 @@ export default class ItemListTree extends Component {
         keyword={keyword}
         expanded={Boolean(keyword) || expandedKeys.includes(row.item.id)}
         activeItemId={this.props.activeItemId}
+        currentItemId={this.props.currentItemId}
+        hideIP={window.store._config.hideIP}
         selectedRowKey={this.state.selectedRowKey}
         staticList={this.props.staticList}
         leftSidePanelWidth={this.props.leftSidePanelWidth}

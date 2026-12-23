@@ -26,6 +26,12 @@ export default Store => {
     window.store.editItem(id, updates, settingMap.bookmarkGroups)
   }
 
+  Store.prototype.toggleProductionGroup = function (id) {
+    const { store } = window
+    const group = store.bookmarkGroups.find(g => g.id === id)
+    store.editBookmarkGroup(id, { production: !group?.production })
+  }
+
   Store.prototype.openAllBookmarkInCategory = function (item, panel) {
     const { store } = window
     let ids = item.bookmarkIds

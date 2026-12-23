@@ -15,7 +15,8 @@ const globalState = require('./glob-state')
 function getSocketPath () {
   const appName = app.getName()
   if (process.platform === 'win32') {
-    return `\\\\.\\pipe\\${appName}-instance-lock`
+    // Same lock as electerm: both use one data folder and must not run together.
+    return '\\\\.\\pipe\\electerm-instance-lock'
   }
   // Both launches must choose a private directory before sending CLI data.
   // A stale XDG_RUNTIME_DIR should not prevent the app from starting.

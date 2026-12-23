@@ -3,9 +3,9 @@
  */
 import { isMacJs } from './platform.js'
 import { defaultThemeId, defaultThemeLightId } from './theme-defaults.js'
-import logoPath1Ref from '@electerm/electerm-resource/res/imgs/electerm-round-128x128.png'
-import logoPath2Ref from '@electerm/electerm-resource/res/imgs/electerm.png'
-import logoPath3Ref from '@electerm/electerm-resource/res/imgs/electerm-watermark.png'
+import logoPath1Ref from '../brand/jmterm-round-128x128.png'
+import logoPath2Ref from '../brand/jmterm.png'
+import logoPath3Ref from '../brand/jmterm-watermark.png'
 export const packInfo = typeof window.et.packInfo === 'undefined' ? window.pre.packInfo : window.et.packInfo
 const buildConst = (props) => {
   return props.reduce((prev, key) => {
@@ -37,7 +37,7 @@ export const contextMenuHeight = 28
 export const contextMenuWidth = 280
 export const contextMenuPaddingTop = 10
 export const sftpControlHeight = 42 + 30
-export const sidebarWidth = 43
+export const sidebarWidth = 72
 export const maxHistory = 50
 export const maxTransport = 5
 export const maxSftpHistory = 20
@@ -237,10 +237,6 @@ export const mobileBreakpoint = 600
 // breakpoint matching the setting panel's `@media (max-width: 800px)` CSS —
 // must be kept in sync with setting-wrap.styl
 export const settingPanelMobileBreakpoint = 800
-export const baseUpdateCheckUrls = [
-  packInfo.homepage,
-  'https://gitee.com/github-zxdong262/electerm/raw/gh-pages'
-]
 export const syncTypes = buildConst([
   'github',
   'gitee',

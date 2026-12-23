@@ -1,0 +1,48 @@
+.quick-open-input
+  width 100%
+  padding 8px 10px
+  font-size 15px
+  color var(--text)
+  background var(--main-dark)
+  border 1px solid var(--text-dark)
+  border-radius 4px
+  outline 0
+  &:focus
+    border-color var(--primary)
+
+.quick-open-list
+  max-height 50vh
+  margin-top 8px
+  overflow-y auto
+
+.quick-open-item
+  display flex
+  align-items center
+  padding 7px 12px
+  border-radius 4px
+  cursor pointer
+  &:hover
+    background-color var(--main-dark)
+  &.selected
+    color var(--text)
+    background-color unquote('color-mix(in srgb, var(--primary) 32%, var(--main))')
+
+.quick-open-path
+  flex none
+  box-sizing border-box
+  width 34%
+  padding-left 16px
+  text-align right
+  color unquote('color-mix(in srgb, var(--text) 68%, var(--main))')
+
+// the red strip says it to the eye, this says it to a screen reader
+.quick-open-sr
+  position absolute
+  width 1px
+  height 1px
+  overflow hidden
+  clip-path inset(50%)
+
+.quick-open-empty
+  padding 16px 10px 6px
+  color var(--text-dark)

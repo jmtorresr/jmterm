@@ -5,18 +5,10 @@
 import {
   terminalLocalType
 } from './constants'
+import { maskHost } from './session-label.js'
 import ItemIcon from '../components/common/item-icon.jsx'
 
 const e = window.translate
-
-function maskHost (hostOrIp = '') {
-  if (/^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(hostOrIp)) {
-    const arr = hostOrIp.split('.')
-    return arr.slice(0, arr.length - 2).join('.') + '.*.*'
-  } else {
-    return hostOrIp.replace(/^.{3}/, '***')
-  }
-}
 
 export default function createTitle (res, hide = true, config = window.store.config) {
   if (!res) {
@@ -29,12 +21,8 @@ export default function createTitle (res, hide = true, config = window.store.con
   const h = hide && config.hideIP ? maskHost(host) : host
   const fixTitle = `${username || ''}@${h}:${port}`
   const extra = host || path ? (path || fixTitle) : (url || '')
-  // onlyShowTitleInTab: a session that was given its own title shows just that
-  // title. One without a title is left alone and keeps the host/user fallback,
-  // otherwise the tab would read as empty.
-  const onlyTitle = title && config.onlyShowTitleInTab
   let f = title
-    ? `${title}` + (extra && !onlyTitle ? ` - ${extra}` : '')
+    ? `${title}` + (extra ? ` - ${extra}` : '')
     : extra
   if (connectionHoppings && connectionHoppings.length) {
     f = `[⋙]${f}`

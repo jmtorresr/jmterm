@@ -58,6 +58,8 @@ export default auto(function BookmarkSelect (props) {
     bookmarkGroups: store.getBookmarkGroupsTotal(),
     expandedKeys,
     leftSidePanelWidth,
+    // the session on screen, highlighted in the list
+    currentItemId: store.currentTab?.srcId,
     bookmarkGroupTree: store.bookmarkGroupTree,
     autoFocus,
     initLoadingData

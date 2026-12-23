@@ -4,6 +4,8 @@
  */
 import { useEffect, useState } from 'react'
 import {
+  CodeOutlined,
+  FolderOutlined,
   SearchOutlined,
   FullscreenOutlined,
   PaperClipOutlined,
@@ -119,7 +121,8 @@ export default auto(function SessionControl (props) {
                 onClick={() => onChangePane(types[i])}
               >
                 <span className='type-tab-txt'>
-                  {e(type)}
+                  {i ? <FolderOutlined /> : <CodeOutlined />}
+                  <span className='type-tab-label'>{e(i ? 'paneFiles' : 'terminal')}</span>
                   <span className='type-tab-line' />
                 </span>
               </span>
@@ -184,6 +187,7 @@ export default auto(function SessionControl (props) {
           onClick={onSshSftpSplitView}
         >
           <SplitViewIcon />
+          <span className='sess-icon-label'>{e('splitShort')}</span>
         </span>
       </Tooltip>
     )
@@ -220,7 +224,10 @@ export default auto(function SessionControl (props) {
     }
     return (
       <Tooltip title={title}>
-        <ApartmentOutlined {...iconProps} />
+        <span {...iconProps}>
+          <ApartmentOutlined />
+          <span className='sess-icon-label'>{e('broadcastShort')}</span>
+        </span>
       </Tooltip>
     )
   }
@@ -414,7 +421,7 @@ export default auto(function SessionControl (props) {
 
   // ---- desktop ----
   return (
-    <div className='terminal-control fix'>
+    <div className='terminal-control desktop-session-control fix'>
       {renderPaneControl()}
       {renderSftpPathFollowControl()}
       {renderSplitToggle()}

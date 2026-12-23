@@ -3,9 +3,8 @@
  */
 
 import { memo } from 'react'
-import { createTitleTag } from '../../common/create-title'
 import classnames from 'classnames'
-import highlight from '../common/highlight'
+import SessionLabel from '../session-label/session-label'
 import ItemIcon from '../common/item-icon'
 import uid from '../../common/uid'
 import { parseSearchKeywords } from '../../common/search-keywords.js'
@@ -30,7 +29,9 @@ function areEqual (prevProps, nextProps) {
     prevProps.itemIcon === nextProps.itemIcon &&
     prevProps.itemDescription === nextProps.itemDescription &&
     prevProps.itemLabel === nextProps.itemLabel &&
-    prevProps.itemPath === nextProps.itemPath
+    prevProps.itemPath === nextProps.itemPath &&
+    prevProps.itemMeta === nextProps.itemMeta &&
+    prevProps.hideIP === nextProps.hideIP
 }
 
 function TreeListItem (props) {
@@ -79,7 +80,6 @@ function TreeListItem (props) {
       level2: item.level === 2
     }
   )
-  const tag = isGroup ? '' : createTitleTag(item)
   const colorTag = isGroup && item.color
     ? (
       <span
@@ -91,7 +91,7 @@ function TreeListItem (props) {
       )
     : null
   // a group shows its icon when it has one, and its colour square otherwise;
-  // bookmarks go through createTitleTag above
+  // bookmarks go through SessionLabel
   const groupTag = isGroup && (item.icon || item.color)
     ? (
       <ItemIcon
@@ -115,12 +115,6 @@ function TreeListItem (props) {
   const depthMark = props.indentCapped
     ? <span className='tree-item-depth-mark'>›</span>
     : null
-  const titleHighlight = isGroup
-    ? item.title || 'no title'
-    : highlight(
-      title,
-      parseSearchKeywords(props.keyword).include
-    )
   const propsAll = {
     className: cls,
     title: titleAll,
@@ -151,8 +145,26 @@ function TreeListItem (props) {
       <div
         {...titleProps}
       >
-        {depthMark}{isGroup ? groupTag : tag}
-        <span className='elli'>{titleHighlight}</span>
+        {depthMark}
+        {isGroup
+          ? (
+            <>
+              {groupTag}
+              <span className='elli'>{item.title || 'no title'}</span>
+              {props.itemMeta && (
+                <span className={classnames('tree-item-meta', { 'is-production': item.production })}>
+                  {props.itemMeta}
+                </span>
+              )}
+            </>
+            )
+          : (
+            <SessionLabel
+              item={item}
+              hideIP={props.hideIP}
+              keyword={parseSearchKeywords(props.keyword).include}
+            />
+            )}
       </div>
     </div>
   )

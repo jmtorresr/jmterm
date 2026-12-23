@@ -8,7 +8,7 @@ const { getCommandTarget } = require('./install-command')
 const normalizeReleaseTag = require('../common/normalize-release-tag')
 const compareVersions = require('../common/version-compare')
 const globalState = require('./glob-state')
-const { launch, locale } = require('@electerm/updater')
+const { launch, locale } = require('../updater')
 
 let active
 
@@ -108,7 +108,7 @@ async function startDesktopUpdate ({ tag: requestedTag, mirror, proxy, language 
         display(messages.verified, 100)
         await dialog.showMessageBox(win, {
           type: 'info',
-          message: messages.verified + ' — Electerm ' + tag,
+          message: messages.verified + ' — jmterm ' + tag,
           detail: messages.dev
         })
       }
@@ -120,7 +120,7 @@ async function startDesktopUpdate ({ tag: requestedTag, mirror, proxy, language 
       buttons: [messages.install, messages.cancel],
       cancelId: 1,
       defaultId: 1,
-      message: messages.ready + ' — Electerm ' + tag,
+      message: messages.ready + ' — jmterm ' + tag,
       detail: messages.confirm.replace('{tag}', tag)
     })
     if (response !== 0 || job.cancelled) return false

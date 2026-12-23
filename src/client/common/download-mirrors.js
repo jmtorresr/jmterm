@@ -1,6 +1,6 @@
 export default [
   {
-    name: 'homepage',
-    url: 'https://electerm.org'
+    name: 'GitHub',
+    url: 'https://github.com/jmtorresr/jmterm/releases/latest'
   }
 ]

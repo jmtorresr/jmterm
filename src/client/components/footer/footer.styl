@@ -2,14 +2,14 @@
   background var(--main)
   height 36px
   position absolute
-  left calc(var(--left-side-bar-width, 43px) + 1px)
+  left calc(var(--left-side-bar-width, 72px) + 1px)
   right 0
   bottom 0
   z-index 200
 .pinned
   .main-footer
   .qm-wrap-tooltip
-    left 343px
+    left 372px
 
 .terminal-footer-flex
   display flex
@@ -48,6 +48,7 @@
 
 .terminal-footer-center
   flex-grow 1
+  min-width 0
 .terminal-footer-info
   margin-right 10px
   line-height 39px
@@ -90,8 +91,14 @@
       box-shadow 0 -2px 8px rgba(0, 0, 0, 0.2)
       border-radius 4px 4px 0 0
       min-width 360px
+.batch-input-outer .bi-compact
+  display block
 .batch-input-holder
-  width 100px
+  width 260px
+  max-width 100%
+  .ant-input-prefix
+  input::placeholder
+    color unquote('color-mix(in srgb, var(--text) 68%, var(--main))')
 .remote-monitor-bar-on
   .batch-input-outer.bi-show
     .bi-full

@@ -26,6 +26,7 @@ import Input from '../common/input-auto-focus'
 import formatSshTunnel, { sshTunnelStatusText } from '../../common/format-ssh-tunnel'
 import { statusMap } from '../../common/constants'
 import createName, { createTitleTag } from '../../common/create-title'
+import { getSessionLabel } from '../../common/session-label.js'
 import { getOscTitle } from '../../common/osc-title.js'
 import { addClass, removeClass } from '../../common/class'
 import isDark from '../../common/is-color-dark'
@@ -36,6 +37,7 @@ import { isDropAfterHalf } from '../../common/drop-position'
 import getSourceBookmark from '../../common/get-source-bookmark'
 import { terminalBellMode, terminalBellModes } from '../../common/tab-bell'
 import { showOutputIcon } from '../../common/tab-attention'
+import { isProductionTab } from '../../common/production-guard.js'
 
 const e = window.translate
 const onDragCls = 'ondrag-tab'
@@ -435,6 +437,7 @@ class Tab extends Component {
     const cls = classnames(
       `tab-${id}`,
       'tab',
+      { 'is-production': isProductionTab(tab, window.store) },
       { active },
       { 'active-all': activeAll },
       {
@@ -443,6 +446,10 @@ class Tab extends Component {
       status
     )
     const title = createName(tab)
+    // the address stays in the tooltip, so the name is not cut short by it
+    const label = config?.showAddressInTab
+      ? title
+      : getSessionLabel(tab, config?.hideIP).name || title
     const oscTitle = getOscTitle(tab, config?.useTerminalControlledTitle, config?.hideIP)
     const tooltipLabel = oscTitle
       ? <><div className='tab-osc-tooltip'><bdi>{oscTitle}</bdi></div>{title}</>
@@ -460,7 +467,7 @@ class Tab extends Component {
       },
       trigger: ['contextMenu']
     }
-    const { tabCount, color = '#0088cc' } = tab
+    const { tabCount, color } = tab
     const runningQm = window.store.runningQuickCommands[id]
     const styleTag = color
       ? {
@@ -508,6 +515,7 @@ class Tab extends Component {
                 )
               }
               <span className='tab-title'>
+                <span className={'tab-status ' + status} />
                 {!(config && config.disableTabIndex)
                   ? (
                     <span className='iblock mg1r tab-count' style={styleTag}>{tabCount}</span>
@@ -530,12 +538,11 @@ class Tab extends Component {
                       <span className='tab-osc-sep'>·</span>
                     </>
                   )}
-                  <span className='tab-title-text'>{title}</span>
+                  <span className='tab-title-text'>{label}</span>
                 </span>
               </span>
             </div>
           </Dropdown>
-          <div className={'tab-status ' + status} />
           {isTransporting && <div className='tab-traffic' />}
           {outputIcon && <BorderlessTableOutlined className='tab-terminal-feed' />}
           {terminalOnData === 'password' && <LockOutlined className='tab-terminal-feed password' />}

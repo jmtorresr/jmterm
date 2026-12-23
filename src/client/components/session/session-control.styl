@@ -127,3 +127,54 @@
       flex-direction column
     &.bottom
       flex-direction column-reverse
+
+.desktop-session-control
+  display flex
+  align-items center
+  gap 2px
+  container-type inline-size
+  .term-sftp-tabs
+    float none
+    display flex
+    gap 2px
+    margin-right 6px
+  .type-tab
+  .sess-icon
+    display inline-flex
+    align-items center
+    justify-content center
+    flex none
+    box-sizing border-box
+    min-width 28px
+    height 28px
+    margin 0
+    padding 0 7px
+    border-radius 6px
+    font-size 13px
+    line-height 28px
+    .anticon
+      font-size 16px
+    &:hover
+      background unquote('color-mix(in srgb, var(--text) 10%, var(--main))')
+  .type-tab
+    padding 0 10px
+    &.active
+      background unquote('color-mix(in srgb, var(--text) 16%, var(--main))')
+  .anticon.sess-icon
+  .session-more-toggle
+    font-size 16px
+  .type-tab-label
+  .sess-icon-label
+    margin-left 6px
+    white-space nowrap
+  .term-controls
+    float none
+    display flex
+    margin-left auto
+    font-size 16px
+  @container (max-width: 520px)
+    .sess-icon-label
+      display none
+  @container (max-width: 320px)
+    .type-tab-label
+      display none

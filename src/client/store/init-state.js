@@ -98,6 +98,10 @@ export default () => {
     workspaces: [],
     workspaceSaveModalVisible: false,
 
+    quickOpenVisible: false,
+    // set while a run that reaches production waits for the user
+    productionConfirm: 0,
+
     // init session control
     selectedSessions: [],
     sessionModalVisible: false,

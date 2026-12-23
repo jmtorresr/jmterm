@@ -157,7 +157,7 @@ export default function commonGroups ({ config, store, save }) {
           render: () => <HotkeySetting hotkey={config.hotkey} onSaveConfig={save} />
         },
         'switchTabOnHover', 'tabDoubleClickAction', 'doubleClickToOpenBookmark',
-        'disableTabIndex', 'onlyShowTitleInTab',
+        'disableTabIndex', 'showAddressInTab',
         'disableShortcutBar', 'autoDistributeTabsWhenLayoutChange'
       ]
     },
@@ -191,7 +191,7 @@ export default function commonGroups ({ config, store, save }) {
         },
         desktop && {
           key: 'installCommand',
-          label: `${e('command')} · electerm (PATH)`,
+          label: `${e('command')} · jmterm (PATH)`,
           aliases: [e('install'), e('uninstall')],
           wide: true,
           selfLabeled: true,

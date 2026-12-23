@@ -27,7 +27,7 @@ const downloadMirrorList = Object.keys(updateMirrors)
 
 export default class Upgrade extends PureComponent {
   state = {
-    mirror: window.et.downloadUpgradeFromBrowser ? 'gh-proxy' : 'auto'
+    mirror: 'github'
   }
 
   componentDidMount () {
@@ -258,7 +258,6 @@ export default class Upgrade extends PureComponent {
         style={{ height: 32 }}
         popupMatchSelectWidth={false}
       >
-        {!window.et.downloadUpgradeFromBrowser && <Select.Option value='auto'>Auto (speed test)</Select.Option>}
         {downloadMirrorList.map((opt) => (
           <Select.Option key={opt} value={opt}>{opt}</Select.Option>
         ))}

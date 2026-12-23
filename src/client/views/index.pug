@@ -33,7 +33,7 @@ html
         filter: invert(80%);
       }
       .electerm-logo-bg {
-        background: transparent 50% 50% no-repeat url("./images/electerm-watermark.png");
+        background: transparent 50% 50% no-repeat url("./images/jmterm-watermark.png");
         /* the watermark is 766 x 266; without a size it is cropped on narrow
            panes (mobile), so scale it down to fit the pane width instead */
         background-size: min(100%, 766px) auto;
@@ -46,7 +46,7 @@ html
         z-index: 5;
       }
 
-    - const logo = 'images/electerm.png?ver=' + version
+    - const logo = 'images/jmterm.png?ver=' + version
     - if (!isDev)
       link(rel='preload', as='image', href=logo)
       each c in preloadChunks

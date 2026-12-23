@@ -1,5 +1,4 @@
-const { dirname, join, normalize, resolve, sep } = require('node:path')
-const { copyFileSync } = require('node:fs')
+const { join, normalize, resolve, sep } = require('node:path')
 const { globSync } = require('tinyglobby')
 
 // Native addons, runtime locale files, platform helpers and SSH's adjacent WASM.
@@ -46,12 +45,6 @@ async function bundleApp (dir) {
       minify: true
     }
   })
-
-  // The updater copies these scripts from its own __dirname at runtime.
-  const updater = dirname(require.resolve('@electerm/updater'))
-  for (const file of ['install.sh', 'install.ps1', 'launch.ps1']) {
-    copyFileSync(join(updater, file), join(dir, 'lib', file))
-  }
 }
 
 module.exports = { runtime, bundleApp }

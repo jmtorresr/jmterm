@@ -33,9 +33,6 @@ test('production bundles run outside the checkout without the development depend
   await pipeline(tar.c({ cwd: dir }, ['app.js']), tar.x({ cwd: dest }))
   assert.deepEqual(fs.readFileSync(join(dest, 'app.js')), fs.readFileSync(join(dir, 'app.js')))
 
-  for (const file of ['install.sh', 'install.ps1', 'launch.ps1']) {
-    assert.ok(fs.existsSync(join(dir, 'lib', file)), file)
-  }
   for (const file of ['create-app.js', 'create-window.js', 'single-instance.js', 'install-src.js']) {
     assert.deepEqual(fs.readFileSync(join(dir, 'lib', file)), fs.readFileSync(join(src, 'lib', file)))
   }

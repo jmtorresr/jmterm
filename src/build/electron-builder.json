@@ -1,9 +1,9 @@
 {
-  "appId": "org.electerm.electerm",
+  "appId": "com.github.jmtorresr.jmterm",
   "directories": {
     "app": "work/app",
     "output": "dist",
-    "buildResources": "node_modules/@electerm/electerm-resource/build-res"
+    "buildResources": "src/brand"
   },
   "electronLanguages": [
     "en-US"
@@ -20,15 +20,9 @@
   "artifactName": "${productName}-${version}-${os}-${arch}.${ext}",
   "win": {
     "target": [
-      "tar.gz",
-      "appx",
       "nsis"
     ],
-    "icon": "node_modules/@electerm/electerm-resource/build/icons-win.ico",
-    "publish": {
-      "provider": "github",
-      "channel": "${env.WORKFLOW_NAME}"
-    }
+    "icon": "src/brand/icon.ico"
   },
   "protocols": [
     {
@@ -83,12 +77,6 @@
       "role": "Viewer"
     }
   ],
-  "appx": {
-    "applicationId": "electerm",
-    "identityName": "64159ZHAOXudong.electerm",
-    "publisher": "CN=9F481654-170A-434C-8259-984D2EB1FD7F",
-    "publisherDisplayName": "ZHAO Xudong"
-  },
   "nsis": {
     "oneClick": false,
     "artifactName": "${productName}-${version}-${os}-${arch}-installer.${ext}",
@@ -97,16 +85,11 @@
   "mac": {
     "category": "public.app-category.developer-tools",
     "target": "dmg",
-    "icon": "node_modules/@electerm/electerm-resource/build/icons.icns",
-    "publish": {
-      "provider": "github",
-      "channel": "${env.WORKFLOW_NAME}"
-    },
-    "hardenedRuntime": true,
+    "icon": "src/brand/icon.icns",
+    "identity": "-",
+    "hardenedRuntime": false,
     "gatekeeperAssess": false,
-    "entitlements": "./src/build/entitlements.plist",
-    "entitlementsInherit": "./src/build/entitlements.plist",
-    "notarize": true
+    "notarize": false
   },
   "dmg": {
     "contents": [
@@ -124,29 +107,18 @@
   },
   "linux": {
     "category": "Development;System;TerminalEmulator",
-    "icon": "node_modules/@electerm/electerm-resource/build-res/linux",
+    "icon": "src/brand/linux",
+    "maintainer": "jmtorresr <116675660+jmtorresr@users.noreply.github.com>",
+    "synopsis": "Terminal, SSH and SFTP client",
     "target": [
-      "rpm",
       "deb",
-      "AppImage",
-      "tar.gz",
-      "snap"
+      "rpm",
+      "AppImage"
     ],
-    "publish": {
-      "provider": "github",
-      "channel": "${env.WORKFLOW_NAME}"
-    },
     "desktop": {
       "entry": {
-        "StartupWMClass": "electerm"
+        "StartupWMClass": "jmterm"
       }
-    }
-  },
-  "snap": {
-    "confinement": "classic",
-    "publish": {
-      "provider": "github",
-      "channel": "${env.WORKFLOW_NAME}"
     }
   },
   "deb": {
@@ -164,5 +136,7 @@
       "libgbm1",
       "libasound2t64 | libasound2"
     ]
-  }
+  },
+  "productName": "jmterm",
+  "publish": null
 }

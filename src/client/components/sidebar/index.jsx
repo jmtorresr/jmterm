@@ -147,6 +147,7 @@ export default function Sidebar (props) {
         </div>
         <LeftSidebarIcons
           iconIds={leftSideBarIcons}
+          openedSideBar={openedSideBar}
           handleClickBookmark={handleClickBookmark}
           onNewSsh={onNewSsh}
           openSetting={openSetting}
@@ -165,30 +166,26 @@ export default function Sidebar (props) {
         <SideIcon
           title={e('about')}
           active={showInfoModal}
+          onClick={openAbout}
         >
-          <InfoCircleOutlined
-            className='iblock font16 control-icon open-about-icon'
-            onClick={openAbout}
-          />
+          <InfoCircleOutlined className='iblock font20 control-icon open-about-icon' />
         </SideIcon>
         <SideIcon
           title={e('hide')}
+          label={e('sideHide')}
+          onClick={handleToggleSidebar}
         >
-          <MenuFoldOutlined
-            className='iblock font16 control-icon hide-sidebar-icon'
-            onClick={handleToggleSidebar}
-          />
+          <MenuFoldOutlined className='iblock font20 control-icon hide-sidebar-icon' />
         </SideIcon>
         {
           Math.round((zoom ?? 1) * 100) !== 100
             ? (
               <SideIcon
                 title={e('resetzoom')}
+                label='100%'
+                onClick={handleZoomReset}
               >
-                <AimOutlined
-                  className='iblock font16 control-icon zoom-reset-icon'
-                  onClick={handleZoomReset}
-                />
+                <AimOutlined className='iblock font20 control-icon zoom-reset-icon' />
               </SideIcon>
               )
             : null

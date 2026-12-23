@@ -38,7 +38,7 @@ async function selectMirror ({ tag, src, proxy, signal }) {
   let agent
   try {
     agent = createProxyAgent(proxy)
-    const file = encodeURIComponent('electerm-' + tag.slice(1) + '-' + src)
+    const file = encodeURIComponent('jmterm-' + tag.slice(1) + '-' + src)
     return await Promise.any(Object.entries(mirrors).map(async ([name, template]) => {
       const url = template.replace('{tag}', encodeURIComponent(tag)).replace('{file}', file)
       await probe(url, agent, controller.signal)

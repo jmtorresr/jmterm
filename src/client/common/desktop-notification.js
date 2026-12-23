@@ -16,7 +16,7 @@ export async function requestNotificationPermission (Notification, { once = fals
 export function showDesktopNotification (options, onClick) {
   if (window.Notification?.permission !== 'granted') return
   try {
-    const notice = new window.Notification('electerm', options)
+    const notice = new window.Notification('jmterm', options)
     notice.onclick = () => {
       // The web app has no such IPC function: ignore the failure there.
       Promise.resolve(window.pre?.runGlobalAsync?.('focusWindow')).catch(() => {})

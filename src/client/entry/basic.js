@@ -6,6 +6,7 @@ import '../css/mobile.styl'
 import '../common/pre'
 import { installDesktopCommon } from './desktop-common.js'
 import { installSessionPort } from './session-port.js'
+import { getLocalString } from '../common/local-strings.js'
 
 installSessionPort(window)
 installDesktopCommon(window)
@@ -55,7 +56,8 @@ async function load () {
   }
   window.translate = txt => {
     const lang = window.getLang()
-    const str = (lang && lang[txt]) || txt
+    const language = window.store?.config.language || window.initLanguage
+    const str = (lang && lang[txt]) || getLocalString(txt, language) || txt
     return window.capitalizeFirstLetter(str)
   }
   // Hosts using network sockets still need their worker initialized before
