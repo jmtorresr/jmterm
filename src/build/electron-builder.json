@@ -138,5 +138,6 @@
     ]
   },
   "productName": "jmterm",
-  "publish": null
+  "publish": null,
+  "npmRebuild": false
 }

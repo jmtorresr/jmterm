@@ -6,20 +6,25 @@ case "$(uname -s)" in
   Linux)
     sudo apt-get install -y ./dist/jmterm-*-linux-amd64.deb
     data="$HOME/.config/jmterm/electerm"
-    run() { xvfb-run -a /opt/jmterm/jmterm; } ;;
+    exe=/opt/jmterm/jmterm asar=/opt/jmterm/resources/app.asar
+    run() { xvfb-run -a "$exe"; } ;;
   Darwin)
     hdiutil attach -nobrowse -mountpoint /tmp/jmterm-dmg dist/jmterm-*.dmg
     ditto /tmp/jmterm-dmg/jmterm.app /Applications/jmterm.app
     hdiutil detach /tmp/jmterm-dmg
     codesign --verify --deep --strict /Applications/jmterm.app
     data="$HOME/Library/Application Support/jmterm/electerm"
-    run() { /Applications/jmterm.app/Contents/MacOS/jmterm; } ;;
+    exe=/Applications/jmterm.app/Contents/MacOS/jmterm asar=/Applications/jmterm.app/Contents/Resources/app.asar
+    run() { "$exe"; } ;;
   *)
     powershell -NoProfile -Command "Start-Process (Get-Item dist/jmterm-*-installer.exe).FullName '/S' -Wait"
     data="$(cygpath "$APPDATA")/electerm"
-    run() { "$(cygpath "$LOCALAPPDATA")/Programs/jmterm/jmterm.exe"; } ;;
+    dir="$(cygpath -m "$LOCALAPPDATA")/Programs/jmterm"
+    exe="$dir/jmterm.exe" asar="$dir/resources/app.asar"
+    run() { "$exe"; } ;;
 esac
 test ! -e "$data"
+ELECTRON_RUN_AS_NODE=1 "$exe" src/build/bin/smoke-native.js "$asar"
 run > smoke.log 2>&1 &
 pid=$!
 for _ in $(seq 60); do
