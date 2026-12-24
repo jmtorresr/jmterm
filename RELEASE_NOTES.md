@@ -1,5 +1,9 @@
 Copiar y pegar con el ratón, aviso al pegar varias líneas y sesiones que se recuperan con un clic.
 
+## Arreglado en la 6.14.1
+
+- En la interfaz Simple, **«Apariencia»** no se abría y la **equis de Ajustes** no respondía al ratón.
+
 ## Novedades de la 6.14
 
 - **Aviso al pegar varias líneas:** enseña el texto antes de enviarlo, porque cada línea puede ejecutarse sola. No aparece dentro de editores como vim o nano. También vale para la interfaz Clásica y se puede apagar.

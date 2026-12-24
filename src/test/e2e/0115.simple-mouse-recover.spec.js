@@ -1,5 +1,6 @@
 const { test, expect, _electron: electron } = require('@playwright/test')
 const fs = require('node:fs')
+const { execFileSync } = require('node:child_process')
 const net = require('node:net')
 const path = require('node:path')
 const { currentTestOptions } = require('./common/launch-options')
@@ -287,5 +288,53 @@ test('settings keep the usual tabs in view, and names are in Spanish', async () 
     // Classic keeps all of them
     await page.evaluate(() => { window.store.setUiMode('classic'); window.store.openSetting() })
     await expect(tabs).toHaveCount(8)
+  })
+})
+
+// The real mouse: Windows takes it wherever the window can be dragged, even
+// under a menu. 2 is the title bar, 1 the contents of the window.
+async function hitTest (page, app, locators) {
+  const points = []
+  for (const locator of locators) {
+    const { x, y, width, height } = await locator.boundingBox()
+    points.push({ x: x + width / 2, y: y + height / 2 })
+  }
+  const { handle, places } = await app.evaluate(({ BrowserWindow, screen }, points) => {
+    const win = BrowserWindow.getAllWindows()[0]
+    const { x, y } = win.getContentBounds()
+    const zoom = win.webContents.getZoomFactor()
+    return {
+      handle: win.getNativeWindowHandle().readBigUInt64LE().toString(),
+      places: points.map(p => screen.dipToScreenPoint({ x: Math.round(x + p.x * zoom), y: Math.round(y + p.y * zoom) }))
+    }
+  }, points)
+  const script = `
+Add-Type @'
+using System; using System.Runtime.InteropServices;
+public class W {
+  [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
+  [DllImport("user32.dll")] public static extern IntPtr SendMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
+}
+'@
+[void][W]::SetProcessDPIAware()
+${places.map(p => `[W]::SendMessage([IntPtr]${handle}, 0x84, [IntPtr]0, [IntPtr]${((p.y & 0xffff) << 16) | (p.x & 0xffff)}).ToInt64()`).join('\n')}`
+  return execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', script], { encoding: 'utf8' })
+    .trim().split(/\s+/).map(Number)
+}
+
+test('the mouse reaches the menus and the close button over the tabs', async () => {
+  test.skip(process.platform !== 'win32', 'asks Windows')
+  await withApp(async (page, app) => {
+    await simple(page)
+    await page.locator('.simple-menu').click()
+    const entries = page.locator('.ant-dropdown-menu-submenu-title')
+    await expect(entries.first()).toBeVisible()
+    await page.waitForTimeout(500)
+    expect(await hitTest(page, app, [page.locator('.simple-gap'), entries.nth(0), entries.nth(1)])).toEqual([2, 1, 1])
+    await page.locator('.ant-dropdown-menu-item', { hasText: /^Ajustes$/ }).click()
+    const close = page.locator('.close-setting-wrap:visible')
+    await expect(close).toHaveCount(1)
+    await page.waitForTimeout(500)
+    expect(await hitTest(page, app, [close])).toEqual([1])
   })
 })
