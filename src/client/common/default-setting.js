@@ -112,6 +112,7 @@ export default {
   agentNotificationSound: true,
   autoDistributeTabsWhenLayoutChange: false,
   disableConfirmForLargeClipboardContent: false,
+  confirmMultiLinePaste: true,
   doubleClickToOpenBookmark: false,
   leftSideBarIcons: [
     'bookmarks',

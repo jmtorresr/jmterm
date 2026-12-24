@@ -87,7 +87,7 @@ export default function terminalGroups ({ config, store, save }) {
       title: e('settingsKeyboardAndMouse'),
       rows: [
         'rightClickBehavior', 'rightClickSelectsWord', 'mouseEventsRequireAlt',
-        'copyWhenSelect', 'disableConfirmForLargeClipboardContent', 'ctrlOrMetaOpenTerminalLink',
+        'copyWhenSelect', 'disableConfirmForLargeClipboardContent', 'confirmMultiLinePaste', 'ctrlOrMetaOpenTerminalLink',
         'dragDropBehavior',
         { key: 'backspaceMode', label: e('terminalBackSpaceMode') },
         { key: 'shiftEnterMode', label: 'Shift+Enter', placeholder: e('examples') + ' · \\n (↵)' },

@@ -44,6 +44,7 @@ function TreeListRow (props) {
     onDragLeave,
     onDragOver,
     isHidden,
+    openState,
     chosen
   } = props
   const { item, isGroup, parentId, depth } = row
@@ -107,6 +108,12 @@ function TreeListRow (props) {
         className={rowClass}
         style={{ paddingLeft: treeIndentPx(depth), '--folder': row.color || 'transparent' }}
       >
+        {openState && (
+          <span
+            className={classnames('simple-dot tree-open', openState)} role='img'
+            title={e('simpleOpen_' + openState)} aria-label={e('simpleOpen_' + openState)}
+          />
+        )}
         <TreeListItem {...itemProps} />
         <TreeItemOp
           item={item}

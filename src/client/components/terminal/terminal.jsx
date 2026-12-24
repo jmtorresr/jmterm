@@ -43,7 +43,7 @@ import { logMixin } from './mixins/term-log.jsx'
 import { touchMixin } from './mixins/term-touch.js'
 import { fileDropMixin } from './mixins/term-file-drop.js'
 import { suggestionsMixin } from './mixins/term-suggestions.js'
-import { shouldOpenContextMenu } from '../../common/right-click-behavior.js'
+import { getRightClickBehavior, rightClickBehaviors } from '../../common/right-click-behavior.js'
 import { logTerminalRender } from './terminal-render-diagnostics.mjs'
 import {
   getWebglCircuitSnapshot,
@@ -443,6 +443,7 @@ class Term extends Component {
       'data-touch-drop': 'file',
       onDrop: this.onDrop,
       onContextMenu: this.onContextMenuInner,
+      onContextMenuCapture: this.onPasteClickCapture,
       onTouchStart: this.onTouchStart,
       onTouchMove: this.onTouchMove,
       onTouchEnd: this.onTouchEnd
@@ -470,9 +471,11 @@ class Term extends Component {
         items: this.renderContextMenu(),
         onClick: this.onContextMenu
       },
-      // only 'context' opens the menu; 'paste' and 'passthrough' are handled
-      // by onContextMenuInner (see term-context-menu.jsx)
-      trigger: shouldOpenContextMenu(this.props.config) ? ['contextMenu'] : []
+      open: !!this.state.menuOpen,
+      onOpenChange: this.handleMenuOpenChange,
+      // 'passthrough' never opens the menu, and 'paste' only with Shift: see
+      // onPasteClickCapture in term-context-menu.jsx
+      trigger: getRightClickBehavior(this.props.config) === rightClickBehaviors.passthrough ? [] : ['contextMenu']
     }
     const barProps = {
       matchIndex: this.state.matchIndex,

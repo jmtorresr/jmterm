@@ -6,11 +6,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { auto } from 'manate/react'
 import { Checkbox, Input } from 'antd'
-import { CodeOutlined, PlusOutlined, SearchOutlined, StarFilled, StarOutlined } from '@ant-design/icons'
+import { CodeOutlined, PlusOutlined, ReloadOutlined, SearchOutlined, StarFilled, StarOutlined } from '@ant-design/icons'
 import DeviceIcon from '../common/device-icon'
 import ItemIcon from '../common/item-icon'
 import { getSessionLabel } from '../../common/session-label.js'
 import { folderColor } from '../../common/device-kind.js'
+import { sessionsToRecover } from '../../common/open-sessions.js'
 import { findServers, recentServers, timeAgo } from '../../common/simple-home.js'
 
 const e = window.translate
@@ -25,6 +26,7 @@ export default auto(function SimpleHome ({ store }) {
   const recent = config.disableConnectionHistory
     ? []
     : recentServers(store.history, bookmarks).filter(r => !r.bookmark?.favorite)
+  const recover = sessionsToRecover(store.previousSessions, tabs, store.bookmarksMap)
   const text = query.trim()
   const found = text ? findServers(bookmarks, text) : []
 
@@ -118,6 +120,17 @@ export default auto(function SimpleHome ({ store }) {
             : <p>{e('simpleHomeNone')}</p>
           : (
             <>
+              {recover.length > 0 && (
+                <button type='button' className='simple-card simple-card-open simple-recover' onClick={() => store.recoverSessions(recover)}>
+                  <ReloadOutlined />
+                  <span>
+                    <b>{e('simpleRecover')}</b>
+                    <small className='elli'>
+                      {recover.map(id => getSessionLabel(store.bookmarksMap.get(id), config.hideIP).name).join(', ')}
+                    </small>
+                  </span>
+                </button>
+              )}
               {renderList(e('simpleFavorites'), favorites.map(bookmark => renderCard({ bookmark })))}
               {renderList(e('simpleRecent'), recent.map(r => renderCard(r, timeAgo(r.time, config.language))))}
               {nothing && <p>{e('simpleWelcomeHelp')}</p>}

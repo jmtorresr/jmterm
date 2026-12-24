@@ -7,7 +7,7 @@ import { dismissLoading } from '../common/dismiss-loading'
 import { resolveLaunchFile } from '../common/resolve.js'
 import deepCopy from 'json-deep-copy'
 import parseInt10 from '../common/parse-int10'
-import { infoTabs, statusMap, defaultEnvLang, startupWorkspaceLsKey } from '../common/constants'
+import { infoTabs, statusMap, defaultEnvLang, startupWorkspaceLsKey, previousSessionsLsKey } from '../common/constants'
 import { safeGetItemJSON } from '../common/safe-local-storage'
 import generate from '../common/id-with-stamp'
 import { refsStatic } from '../components/common/ref'
@@ -236,6 +236,7 @@ export default (Store) => {
   Store.prototype.openInitSessions = function () {
     const { store } = window
     const { restoreSessionOnStart, onStartSessions, initDefaultTabOnStart } = store.config
+    store.previousSessions = safeGetItemJSON(previousSessionsLsKey, [])
 
     if (restoreSessionOnStart) {
       store.loadWorkspaceState(safeGetItemJSON(startupWorkspaceLsKey))

@@ -5,11 +5,13 @@
 import * as ls from '../common/safe-local-storage'
 import {
   paneMap,
+  previousSessionsLsKey,
   settingMap,
   simplePanelOpenKey,
   splitMap
 } from '../common/constants'
 import getInitItem from '../common/init-setting-item'
+import { getRightClickBehavior, rightClickBehaviors } from '../common/right-click-behavior'
 import message from '../components/common/message'
 import { getRunTargets, setConfirmedBroadcast } from '../common/production-guard.js'
 import { confirmProduction } from '../components/production-guard/production-confirm'
@@ -19,6 +21,7 @@ import { defaultTheme, defaultThemeBlack, defaultThemeLight } from '../common/th
 const e = window.translate
 let sources = new Set()
 let confirmed = new Set()
+let sessionsSeen = false
 
 function terminals (store) {
   return getRunTargets(store.tabs.map(t => t.id), store)
@@ -124,6 +127,35 @@ export default Store => {
 
   Store.prototype.setSimpleHome = function (open) {
     window.store.simpleHome = open
+  }
+
+  // What is open now, to offer it the next time. Until a server is opened, the
+  // list of the previous time is kept.
+  Store.prototype.rememberSessions = function () {
+    const { store } = window
+    const ids = store.tabs.map(t => t.srcId).filter(Boolean)
+    if (store._config.disableConnectionHistory) {
+      return window.localStorage.removeItem(previousSessionsLsKey)
+    }
+    sessionsSeen = sessionsSeen || ids.length > 0
+    if (sessionsSeen) ls.safeSetItemJSON(previousSessionsLsKey, ids)
+  }
+
+  Store.prototype.recoverSessions = function (ids) {
+    const { store } = window
+    store.setSimpleHome(false)
+    store.previousSessions = []
+    store.openBookmarks(ids)
+  }
+
+  Store.prototype.toggleRightClickPaste = function () {
+    const { store } = window
+    if (getRightClickBehavior(store.config) === rightClickBehaviors.paste) {
+      return store.setConfig({ rightClickBehavior: rightClickBehaviors.context })
+    }
+    // selecting a word with the same click would replace what is to be pasted
+    store.setConfig({ rightClickBehavior: rightClickBehaviors.paste, rightClickSelectsWord: false })
+    message.info(e('simplePasteRightTip'))
   }
 
   Store.prototype.toggleFavorite = function (id) {

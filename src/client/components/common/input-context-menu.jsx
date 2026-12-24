@@ -235,7 +235,10 @@ const InputContextMenu = () => {
   useEffect(() => {
     const handleContextMenu = (event) => {
       const target = event.target
-      if (isInputElement(target)) {
+      // xterm moves its hidden textarea under a right click, so the next one in
+      // the same place lands on it: that click belongs to the terminal
+      const isTerminal = target.classList?.contains('xterm-helper-textarea')
+      if (isInputElement(target) && !isTerminal) {
         event.preventDefault()
         event.stopPropagation()
         setPosition({ x: event.clientX, y: event.clientY })

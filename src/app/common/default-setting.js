@@ -102,6 +102,7 @@ module.exports = exports.default = {
   simpleStartTerminal: false,
   unseenTabOutput: 'temporary',
   disableConfirmForLargeClipboardContent: false,
+  confirmMultiLinePaste: true,
   doubleClickToOpenBookmark: false,
   leftSideBarIcons: [
     'bookmarks',

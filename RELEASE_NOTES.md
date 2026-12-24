@@ -1,19 +1,14 @@
-La interfaz Simple se parece más a MobaXterm, y el modo oscuro es de verdad oscuro.
+Copiar y pegar con el ratón, aviso al pegar varias líneas y sesiones que se recuperan con un clic.
 
-## Novedades de la 6.13
+## Novedades de la 6.14
 
-- **Dos fondos oscuros:** el oscuro de siempre es ahora mucho más oscuro, y hay otro **negro puro**. Se eligen en la rueda → Apariencia. También valen para la interfaz Clásica.
-- **El fondo claro ya se lee bien:** la terminal salía con letra pálida y el verde parecía marrón.
+- **Aviso al pegar varias líneas:** enseña el texto antes de enviarlo, porque cada línea puede ejecutarse sola. No aparece dentro de editores como vim o nano. También vale para la interfaz Clásica y se puede apagar.
 
 En la interfaz Simple:
 
-- **Colores en la terminal:** lo que está activo en verde, lo caído en rojo, lo desactivado en amarillo, y las IP, MAC y puertos con su propio color. Se apaga en la rueda → Apariencia. No toca lo que el equipo ya envía en color.
-- **Pantalla de inicio** con buscador, favoritos y últimos equipos, en vez de abrir una terminal. Si prefieres la terminal, hay una casilla para volver a ella.
-- **Iconos por tipo de equipo** (switch, router, firewall, servidor, Windows…), también en las pestañas. Se deducen del nombre o la marca y se cambian con clic derecho → Tipo de equipo.
-- **Color por carpeta**, visible en la lista, en Inicio y en la pestaña.
-- **Pestaña Comandos:** los tuyos y los habituales de cada marca, que solo consultan. Un clic los ejecuta.
-- **Barra grande** opcional, con el texto bajo cada icono.
-- Los datos de CPU, memoria y disco ya no se piden a switches, routers ni firewalls.
+- **Copiar al seleccionar y pegar con clic derecho**, en la rueda → Copiar y pegar. Con el pegado activado, **Mayús + clic derecho** abre el menú de siempre.
+- **Equipos abiertos a la vista:** un punto en la lista, verde si está conectado, azul si está conectando y rojo si se cortó.
+- **Recuperar las sesiones anteriores:** un botón en Inicio vuelve a abrir los equipos que tenías la última vez.
 
 | Sistema | Archivo |
 |---|---|

@@ -6,6 +6,7 @@ import message from '../../common/message'
 import { isWin, isMac, isMacJs, connectionMap } from '../../../common/constants.js'
 import iconsMap from '../../sys-menu/icons-map.jsx'
 import { refs, refsStatic } from '../../common/ref.js'
+import { pasteLines, pasteNeedsConfirm } from '../../../common/paste-check.js'
 import AIIcon from '../../icons/ai-icon.jsx'
 import { isAIDisabled } from '../../../common/ai-feature.js'
 import {
@@ -178,19 +179,35 @@ export const contextMenuMixin = {
   },
 
   onContextMenuInner (e) {
-    const behavior = getRightClickBehavior(this.props.config)
-    if (behavior === rightClickBehaviors.passthrough) {
-      // leave the event alone: xterm may report it to the running program,
-      // and the OS still gets its own right click
+    // passthrough leaves the event alone: xterm may report it to the running
+    // program, and the OS still gets its own right click
+    if (getRightClickBehavior(this.props.config) !== rightClickBehaviors.passthrough) {
+      e.preventDefault()
+    }
+  },
+
+  /**
+   * Right click that pastes. In the capture phase, so that the menu does not
+   * open too; with Shift it is left alone and the menu can still be reached.
+   */
+  onPasteClickCapture (e) {
+    if (
+      e.shiftKey ||
+      this.state.viewPaused ||
+      getRightClickBehavior(this.props.config) !== rightClickBehaviors.paste
+    ) {
       return
     }
     e.preventDefault()
-    if (this.state.loading) {
-      return
+    e.stopPropagation()
+    this.handleMenuOpenChange(false)
+    if (!this.state.loading) {
+      this.onPaste()
     }
-    if (behavior === rightClickBehaviors.paste && !this.state.viewPaused) {
-      return this.onPaste()
-    }
+  },
+
+  handleMenuOpenChange (menuOpen) {
+    this.setState({ menuOpen })
   },
 
   /**
@@ -223,11 +240,13 @@ export const contextMenuMixin = {
   attachRightClickGuard () {
     const el = this.domRef?.current
     el?.addEventListener('mousedown', this.onRightMouseDownCapture, true)
+    el?.addEventListener('paste', this.onNativePasteCapture, true)
   },
 
   detachRightClickGuard () {
     const el = this.domRef?.current
     el?.removeEventListener('mousedown', this.onRightMouseDownCapture, true)
+    el?.removeEventListener('paste', this.onNativePasteCapture, true)
   },
 
   onSelection () {
@@ -271,50 +290,54 @@ export const contextMenuMixin = {
     this.getVisibleTerminal().selectAll()
   },
 
-  pasteTextTooLong () {
-    if (this.props.config.disableConfirmForLargeClipboardContent) {
-      return false
-    }
-    if (window.et.isWebApp) {
-      return false
-    }
-    const text = readClipboard()
-    return text.length > 500
+  shouldConfirmPaste (text) {
+    return pasteNeedsConfirm(text, this.props.config, this.term.buffer.active.type === 'alternate')
   },
 
-  askUserConfirm () {
+  // Shift+Insert and the middle button paste without going through a shortcut
+  onNativePasteCapture (event) {
+    const text = event.clipboardData?.getData('text/plain')
+    if (!text || !this.shouldConfirmPaste(text)) return
+    event.preventDefault()
+    event.stopPropagation()
+    this.askUserConfirm(text)
+  },
+
+  // pastes the text that was shown, even if the clipboard changes meanwhile
+  askUserConfirm (text) {
+    const lines = pasteLines(text)
     Modal.confirm({
-      title: e('paste'),
+      title: lines > 1 ? e('pasteLinesTitle').replace('{n}', lines) : e('paste'),
       nativeDialog: true,
       content: (
         <div>
-          <p>{e('paste')}:</p>
+          {lines > 1 && <p>{e('pasteLinesHelp')}</p>}
           <div className='paste-text'>
             <pre>
-              <code>{readClipboard()}</code>
+              <code>{text}</code>
             </pre>
           </div>
         </div>
       ),
-      okText: e('ok'),
+      okText: e('paste'),
       cancelText: e('cancel'),
-      onOk: () => this.onPaste(true)
+      onOk: () => this.pasteText(text)
     })
   },
 
-  async onPaste (skipTextLengthCheck) {
-    let selected = await readClipboardAsync()
-    if (
-      !skipTextLengthCheck &&
-      !this.props.config.disableConfirmForLargeClipboardContent &&
-      selected.length > 500
-    ) {
-      return this.askUserConfirm()
+  async onPaste () {
+    const text = await readClipboardAsync() || ''
+    if (!this.term) return
+    if (this.shouldConfirmPaste(text)) {
+      return this.askUserConfirm(text)
     }
-    if (isWin && this.isRemote()) {
-      selected = selected.replace(/\r\n/g, '\n')
-    }
-    this.term.paste(selected || '')
+    this.pasteText(text)
+  },
+
+  pasteText (text) {
+    // the session may have been closed while the question was open
+    if (!this.term) return
+    this.term.paste(isWin && this.isRemote() ? text.replace(/\r\n/g, '\n') : text)
     this.term.focus()
   },
 
@@ -396,6 +419,9 @@ export const contextMenuMixin = {
 
   onPasteSelected () {
     const selected = this.term.getSelection()
+    if (selected && this.shouldConfirmPaste(selected)) {
+      return this.askUserConfirm(selected)
+    }
     if (selected) {
       this.term.paste(selected)
     }
@@ -474,8 +500,10 @@ export const contextMenuMixin = {
   },
 
   pasteShortcut (e) {
-    if (this.pasteTextTooLong()) {
-      this.askUserConfirm()
+    // the web app reads the clipboard later, see onNativePasteCapture
+    const text = window.et.isWebApp ? '' : readClipboard()
+    if (this.shouldConfirmPaste(text)) {
+      this.askUserConfirm(text)
       e.preventDefault()
       e.stopPropagation()
       return false

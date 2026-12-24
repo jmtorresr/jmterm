@@ -55,6 +55,8 @@ export default store => {
     }
   }).start()
 
+  autoRun(() => store.rememberSessions()).start()
+
   for (const name of dbNamesForWatch) {
     // ai chat history changes on every streaming tick (200ms polls,
     // per-chunk agent updates); debounce to coalesce them into one

@@ -915,6 +915,7 @@ export default (Store) => {
       'theme',
       'language',
       'copyWhenSelect',
+      'confirmMultiLinePaste',
       'customCss',
       'dataSyncSelected',
       'activeAIConfigId',

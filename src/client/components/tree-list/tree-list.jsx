@@ -839,6 +839,7 @@ export default class ItemListTree extends Component {
         activeItemId={selectedIds.size ? '' : this.props.activeItemId}
         chosen={!row.isGroup && selectedIds.has(row.item.id)}
         currentItemId={this.props.currentItemId}
+        openState={this.props.openStates?.[row.item.id]}
         hideIP={window.store._config.hideIP}
         selectedRowKey={this.state.selectedRowKey}
         staticList={this.props.staticList}

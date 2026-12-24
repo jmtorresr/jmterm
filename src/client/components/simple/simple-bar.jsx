@@ -12,6 +12,7 @@ import {
   CloudSyncOutlined,
   CheckOutlined,
   CodeOutlined,
+  CopyOutlined,
   DesktopOutlined,
   DownOutlined,
   HistoryOutlined,
@@ -34,6 +35,8 @@ import AppDrag from '../tabs/app-drag'
 import TransferList from '../sidebar/transfer-list'
 import createName from '../../common/create-title'
 import { getWindowControlsOverlayWidth, isMac } from '../../common/constants'
+import { getRightClickBehavior, rightClickBehaviors } from '../../common/right-click-behavior'
+import { usesPasteWarning } from '../../common/paste-check.js'
 import { refsStatic } from '../common/ref'
 import { getShortcutValue, shortcutDefinitions } from '../shortcuts/shortcut-utils.js'
 
@@ -103,10 +106,22 @@ export default auto(function SimpleBar ({ store }) {
     ]
   }
 
+  function copyItems () {
+    return [
+      toggle('copy-select', 'simpleCopySelect', config.copyWhenSelect, () =>
+        store.setConfig({ copyWhenSelect: !store.config.copyWhenSelect })),
+      toggle('paste-right', 'simplePasteRight',
+        getRightClickBehavior(config) === rightClickBehaviors.paste, () => store.toggleRightClickPaste()),
+      toggle('paste-lines', 'confirmMultiLinePaste', usesPasteWarning(config), () =>
+        store.setConfig({ confirmMultiLinePaste: !usesPasteWarning(store.config) }))
+    ]
+  }
+
   function menuItems () {
     const history = config.disableConnectionHistory ? [] : store.history.slice(0, recentCount)
     return [
       { key: 'look', label: e('simpleLook'), icon: <BulbOutlined />, children: lookItems() },
+      { key: 'copy-paste', label: e('simpleCopyPaste'), icon: <CopyOutlined />, children: copyItems() },
       history.length > 0 && {
         key: 'history',
         label: e('history'),

@@ -13,6 +13,7 @@ import DeviceIcon from '../common/device-icon'
 import { deviceKind, deviceKinds } from '../../common/device-kind.js'
 import { canCopyConfig } from '../../common/config-copies.js'
 import { defaultBookmarkGroupId, settingMap } from '../../common/constants'
+import { openStates } from '../../common/open-sessions.js'
 
 const e = window.translate
 const divider = { type: 'divider' }
@@ -175,6 +176,7 @@ export default auto(function SimpleServers ({ store }) {
     initLoadingData,
     activeItemId: selected,
     currentItemId: store.currentTab?.srcId,
+    openStates: openStates(store.tabs),
     // touch screens have no double click
     onClickItem: store.isTouchDevice ? connect : item => setSelected(item.id),
     onDoubleClickItem: connect

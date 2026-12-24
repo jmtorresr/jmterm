@@ -300,6 +300,7 @@ export default () => {
     configCopiesOf: null,
     // the start page of the Simple interface, over the open sessions
     simpleHome: false,
+    previousSessions: [],
     // the small server form of the Simple interface
     simpleFormOpen: false,
     // move item
