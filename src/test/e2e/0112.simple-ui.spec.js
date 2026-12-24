@@ -98,6 +98,18 @@ async function trustHost (page) {
     await page.evaluate(() => window.store.currentTab?.status === 'success')).toBe(true)
   if (await trust.count()) await trust.first().click()
 }
+async function allSections (page) {
+  const items = page.locator('.preferences-nav .item-list-unit')
+  const total = await items.count()
+  expect(total).toBeGreaterThan(2)
+  for (let i = 0; i < total; i++) {
+    await items.nth(i).click()
+    // a section that throws takes the whole window with it, or leaves its error
+    await expect(items).toHaveCount(total)
+    await expect(page.locator('.setting-col-content')).not.toBeEmpty()
+    await expect(page.getByText('TypeError')).toHaveCount(0)
+  }
+}
 const activeSrc = page => page.evaluate(() => window.store.currentTab?.srcId)
 
 async function connect (page, title) {
@@ -113,6 +125,7 @@ test('the interface is chosen in the settings, and Classic is the default', asyn
     await expect(page.locator('.simple-bar')).toHaveCount(0)
     await page.evaluate(() => window.store.openSetting())
     await page.locator('.setting-ui-mode').getByText('Simple').click()
+    await expect(page.locator('#setting-simpleOpenFiles')).toBeVisible()
     await page.evaluate(() => window.store.hideSettingModal())
     await expect(page.locator('.simple-bar')).toBeVisible()
     await expect(page.locator('.sidebar-bar')).toHaveCount(0)
@@ -124,6 +137,25 @@ test('the interface is chosen in the settings, and Classic is the default', asyn
     await page.getByText('Volver a la interfaz Clásica').click()
     await expect(page.locator('.sidebar-bar')).toBeVisible()
     await expect(page.locator('.simple-bar')).toHaveCount(0)
+  })
+})
+
+test('the settings open in the Simple interface, with its own option', async () => {
+  await withApp(async page => {
+    await simple(page)
+    await page.locator('.simple-menu').click()
+    await page.locator('.ant-dropdown-menu-item', { hasText: 'Ajustes' }).click()
+    const option = page.locator('#setting-simpleOpenFiles')
+    await option.click()
+    await expect(option).toBeChecked()
+    expect(await page.evaluate(() => window.store.config.simpleOpenFiles)).toBe(true)
+    await shot(page, 'settings')
+    await allSections(page)
+    await page.locator('.preferences-nav .item-list-unit').first().click()
+    // changing the interface with the settings open redraws them
+    await page.locator('.setting-ui-mode').getByText('Clásica').click()
+    await expect(option).toHaveCount(0)
+    await allSections(page)
   })
 })
 

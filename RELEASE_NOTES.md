@@ -1,3 +1,7 @@
+Corrige un error de la 6.11.0: **Ajustes** no se abría con la interfaz Simple activada.
+
+## Novedades de la 6.11
+
 Nueva interfaz **Simple**, opcional. La de siempre sigue igual y es la que verás al actualizar.
 
 Para probarla: **Ajustes → Interfaz → Simple**. Para volver: **⚙ → Volver a la interfaz Clásica**. Las dos usan los mismos equipos, temas y copias.
