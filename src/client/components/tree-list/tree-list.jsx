@@ -26,6 +26,9 @@ import TreeListRow from './tree-list-row'
 import TreeListEditorOverlay from './tree-list-editor-overlay.jsx'
 import TreeSearch from './tree-search'
 import VirtualTreeList from './virtual-tree-list'
+import TreeListSelectionBar from './tree-list-selection-bar'
+import { nextSelection, moveToGroup } from './tree-list-select.js'
+import Modal from '../common/modal'
 import { buildVisibleTreeRows, getRowKey } from './tree-list-rows'
 import { getRandomDefaultColor } from '../../common/rand-hex-color.js'
 import {
@@ -35,6 +38,9 @@ import {
   treeRowHeight
 } from './tree-list-layout'
 
+const e = window.translate
+// opening more than this at once is asked first
+const maxOpenUnasked = 10
 const treeDragType = 'application/x-electerm-tree-item'
 
 export default class ItemListTree extends Component {
@@ -53,6 +59,8 @@ export default class ItemListTree extends Component {
       categoryIcon: '',
       categoryId: '',
       selectedRowKey: '',
+      // bookmarks chosen with ctrl or shift, empty for a plain click
+      selectedIds: [],
       sort: getItemJSON(treeSortLsKey, null)
     }
     this.listRef = React.createRef()
@@ -120,7 +128,9 @@ export default class ItemListTree extends Component {
   handleChange = keyword => {
     this.setState({
       keyword: keyword.trim(),
-      selectedRowKey: ''
+      selectedRowKey: '',
+      // never act on rows the filter hides
+      selectedIds: []
     })
   }
 
@@ -152,7 +162,107 @@ export default class ItemListTree extends Component {
     ) {
       return
     }
+    const several = this.getSelectedIds()
+    if (e.key === 'Escape' && several.length) {
+      e.stopPropagation()
+      return this.handleClearSelection()
+    }
+    if (e.key.toLowerCase() === 'a' && (e.ctrlKey || e.metaKey) && !e.altKey) {
+      e.preventDefault()
+      return this.setState({
+        selectedIds: this.getVisibleTreeData().rows.filter(r => !r.isGroup).map(r => r.item.id)
+      })
+    }
+    if (e.key === 'Enter' && several.length > 1 && this.props.staticList) {
+      e.preventDefault()
+      return this.handleConnectSelected()
+    }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') this.handleClearSelection()
     this.handleRowKeyDown(e, false)
+  }
+
+  // without the ones deleted meanwhile, here or by a sync
+  getSelectedIds = () => {
+    const { selectedIds } = this.state
+    if (!selectedIds.length) return selectedIds
+    const { bookmarksMap } = this.props
+    return selectedIds.filter(id => bookmarksMap.has(id))
+  }
+
+  handleClearSelection = () => {
+    if (this.state.selectedIds.length) this.setState({ selectedIds: [] })
+  }
+
+  handleConnectSelected = () => {
+    const ids = this.getSelectedIds()
+    const open = () => {
+      this.handleClearSelection()
+      window.store.openBookmarks(ids, this.props.panel)
+    }
+    if (ids.length <= maxOpenUnasked) return open()
+    const mod = Modal.confirm({
+      title: e('connectManyAsk').replace('{n}', ids.length),
+      okText: e('simpleConnect'),
+      cancelText: e('cancel'),
+      onCancel: () => mod.destroy(),
+      onOk: () => {
+        mod.destroy()
+        open()
+      }
+    })
+  }
+
+  handleMoveSelected = () => {
+    const ids = this.getSelectedIds()
+    window.store.storeAssign({
+      openMoveModal: true,
+      moveItem: this.props.bookmarksMap.get(ids[0]),
+      moveItemIds: ids,
+      moveItemIsGroup: false
+    })
+  }
+
+  handleDeleteSelected = () => {
+    const ids = this.getSelectedIds()
+    const mod = Modal.confirm({
+      title: e('deleteManyAsk').replace('{n}', ids.length),
+      okText: e('del'),
+      cancelText: e('cancel'),
+      onCancel: () => mod.destroy(),
+      onOk: () => {
+        mod.destroy()
+        const { store } = window
+        for (const id of ids) store.onDelItem({ id }, settingMap.bookmarks)
+        store.delItems(ids, settingMap.bookmarks)
+        this.handleClearSelection()
+      }
+    })
+  }
+
+  selectSeveral = (event, id, isGroup) => {
+    const { rows } = this.getVisibleTreeData()
+    const ids = new Map(rows.map(r => [r.key, r.isGroup ? '' : r.item.id]))
+    const { selectedRowKey } = this.state
+    const key = getRowKey(id, isGroup)
+    let selected = this.getSelectedIds()
+    // the row marked by a plain click is part of it; one that click opened is not
+    const marked = ids.get(selectedRowKey)
+    if (!selected.length && marked && marked === this.props.activeItemId) {
+      selected = [marked]
+    }
+    this.setState({
+      selectedIds: nextSelection({
+        keys: [...ids.keys()],
+        selected,
+        anchor: selectedRowKey,
+        key,
+        toggle: event.ctrlKey || event.metaKey,
+        range: event.shiftKey,
+        toId: k => ids.get(k)
+      }),
+      // shift keeps counting from the same row
+      ...(event.shiftKey && ids.has(selectedRowKey) ? {} : { selectedRowKey: key })
+    })
   }
 
   handleRowKeyDown = (e, matchesOnly) => {
@@ -329,6 +439,7 @@ export default class ItemListTree extends Component {
     window.store.storeAssign({
       openMoveModal: true,
       moveItem: item,
+      moveItemIds: [],
       moveItemIsGroup: isGroup
     })
   }
@@ -475,6 +586,10 @@ export default class ItemListTree extends Component {
   ) => {
     const id = e.currentTarget.getAttribute('data-item-id')
     const isGroup = e.currentTarget.getAttribute('data-is-group') === 'true'
+    if (e.shiftKey || e.ctrlKey || e.metaKey) {
+      return this.selectSeveral(e, id, isGroup)
+    }
+    this.handleClearSelection()
     // let the arrow keys carry on from the row that was just clicked
     this.setState({
       selectedRowKey: getRowKey(id, isGroup)
@@ -513,7 +628,7 @@ export default class ItemListTree extends Component {
     // only the static list (the sidebar) passes this, so the bookmark edit page
     // keeps its single click to select behaviour
     const { onDoubleClickItem, bookmarks } = this.props
-    if (!onDoubleClickItem) {
+    if (!onDoubleClickItem || e.shiftKey || e.ctrlKey || e.metaKey) {
       return
     }
     const item = findParentBySel(e.target, '.tree-item')
@@ -639,6 +754,13 @@ export default class ItemListTree extends Component {
     const drop = this.getDrop(e, target)
     this.handleDragEnd()
     if (!drop || !applyTreeDrop(window.store.bookmarkGroups, drop)) return
+    // dragging one of the chosen bookmarks brings the others along
+    const { id } = drop.source
+    const several = this.getSelectedIds()
+    if (!drop.source.isGroup && several.length > 1 && several.includes(id)) {
+      const { bookmarkGroups } = window.store
+      moveToGroup(bookmarkGroups, several.filter(d => d !== id), findBookmarkGroupId(bookmarkGroups, id), id)
+    }
     // A manual bookmark order takes precedence over the toolbar sort.
     if (!drop.source.isGroup) this.handleSortChange(null)
   })
@@ -706,7 +828,7 @@ export default class ItemListTree extends Component {
     })
   }
 
-  renderVirtualRow = (row, editor) => {
+  renderVirtualRow = (row, editor, selectedIds) => {
     const { keyword } = this.state
     const { expandedKeys } = this.props
     return (
@@ -714,7 +836,8 @@ export default class ItemListTree extends Component {
         row={row}
         keyword={keyword}
         expanded={Boolean(keyword) || expandedKeys.includes(row.item.id)}
-        activeItemId={this.props.activeItemId}
+        activeItemId={selectedIds.size ? '' : this.props.activeItemId}
+        chosen={!row.isGroup && selectedIds.has(row.item.id)}
         currentItemId={this.props.currentItemId}
         hideIP={window.store._config.hideIP}
         selectedRowKey={this.state.selectedRowKey}
@@ -827,13 +950,14 @@ export default class ItemListTree extends Component {
   }
 
   renderVirtualTreeContent = (rows, editor) => {
+    const selectedIds = new Set(this.getSelectedIds())
     return (
       <VirtualTreeList
         items={rows}
         rowHeight={treeRowHeight}
         containerRef={this.listRef}
         insertionGap={editor?.insertionGap}
-        renderItem={row => this.renderVirtualRow(row, editor)}
+        renderItem={row => this.renderVirtualRow(row, editor, selectedIds)}
       />
     )
   }
@@ -879,8 +1003,9 @@ export default class ItemListTree extends Component {
     } = this.props
     const { rows } = this.getVisibleTreeData()
     const editor = this.getEditorOverlayState(rows)
+    const count = this.getSelectedIds().length
     return (
-      <div className={`tree-list item-type-${type}`}>
+      <div className={`tree-list item-type-${type}${count > 1 ? ' has-selection' : ''}`}>
         <div className='tree-list-header'>
           {
             staticList
@@ -903,6 +1028,15 @@ export default class ItemListTree extends Component {
           {this.renderVirtualTreeContent(rows, editor)}
           {this.renderEditorOverlay(editor)}
         </div>
+        {count > 1 && (
+          <TreeListSelectionBar
+            count={count}
+            onConnect={staticList ? this.handleConnectSelected : undefined}
+            onMove={this.handleMoveSelected}
+            onDelete={this.handleDeleteSelected}
+            onClear={this.handleClearSelection}
+          />
+        )}
       </div>
     )
   }

@@ -269,6 +269,69 @@ test('a server with files only points at them', async () => {
   })
 })
 
+test('ctrl and shift choose several servers', async () => {
+  await withApp(async page => {
+    const chosen = () => page.locator('.tree-item.selected[data-is-group=false]').evaluateAll(
+      l => l.map(d => d.getAttribute('data-item-id')).sort().join())
+    const groupOf = id => page.evaluate(id => window.store.bookmarkGroups.filter(g => g.bookmarkIds.includes(id)).map(g => g.id).join(), id)
+    const bar = page.locator('.tree-selection-bar')
+    await simple(page)
+    const ctrl = { modifiers: ['ControlOrMeta'] }
+    await server(page, 'nas').click()
+    await server(page, 'web-01').click(ctrl)
+    expect(await chosen()).toBe('nas,web')
+    await expect(bar).toContainText('2 seleccionados')
+    await server(page, 'nas').click(ctrl)
+    expect(await chosen()).toBe('web')
+    // a plain click starts again, shift takes the rows between
+    await server(page, 'nas').click()
+    await server(page, 'consola').click({ modifiers: ['Shift'] })
+    expect(await chosen()).toBe('loc,nas,proxmox')
+    await shot(page, 'several')
+    await server(page, 'proxmox').click({ modifiers: ['Shift'] })
+    expect(await chosen()).toBe('nas,proxmox')
+    expect(await page.evaluate(() => window.store.tabs.length)).toBe(1)
+    // the menu acts on all of them
+    await server(page, 'proxmox').click({ button: 'right' })
+    await page.locator('.ant-dropdown-menu-item', { hasText: 'Mover a otra carpeta' }).click()
+    await page.locator('.move-item-tree').getByText('Producción').click()
+    await page.locator('.custom-modal-wrap .ant-btn-primary').click()
+    expect([await groupOf('nas'), await groupOf('proxmox'), await groupOf('loc')]).toEqual(['prod', 'prod', 'casa'])
+    // dragging one brings the other
+    await server(page, 'nas').dragTo(page.locator('.simple-servers .tree-item[data-item-id=casa]'))
+    expect([await groupOf('nas'), await groupOf('proxmox')]).toEqual(['casa', 'casa'])
+    await page.keyboard.press('Escape')
+    await expect(bar).toHaveCount(0)
+    // delete, asked once
+    await server(page, 'nas').click()
+    await server(page, 'consola').click(ctrl)
+    await bar.getByRole('button', { name: 'Borrar' }).click()
+    await page.locator('.custom-modal-wrap').getByRole('button', { name: 'Borrar' }).click()
+    await expect(server(page, 'nas')).toHaveCount(0)
+    await expect(server(page, 'consola')).toHaveCount(0)
+    await expect(server(page, 'proxmox')).toHaveCount(1)
+    // and connect
+    await server(page, 'proxmox').click()
+    await server(page, 'web-01').click(ctrl)
+    await bar.getByRole('button', { name: 'Conectar' }).click()
+    await expect.poll(() => page.evaluate(() => window.store.tabs.map(t => t.title).slice(1).sort().join())).toBe('proxmox,web-01')
+  })
+})
+
+test('Classic chooses several servers too', async () => {
+  await withApp(async page => {
+    await page.evaluate(() => { window.store.setOpenedSideBar('bookmarks'); window.store.pinned = true })
+    const row = title => page.locator('.tree-item[data-is-group=false]', { hasText: title }).locator('visible=true')
+    await row('nas').click({ modifiers: ['ControlOrMeta'] })
+    await row('web-01').click({ modifiers: ['ControlOrMeta'] })
+    await expect(page.locator('.tree-selection-bar')).toContainText('2 seleccionados')
+    expect(await page.evaluate(() => window.store.tabs.length)).toBe(1)
+    await shot(page, 'several-classic')
+    await page.locator('.tree-selection-bar').getByRole('button', { name: 'Conectar' }).click()
+    await expect.poll(() => page.evaluate(() => window.store.tabs.length)).toBe(3)
+  })
+})
+
 test('the search field filters the list and Enter connects', async () => {
   await withApp(async page => {
     await simple(page)

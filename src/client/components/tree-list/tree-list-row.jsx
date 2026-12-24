@@ -42,7 +42,8 @@ function TreeListRow (props) {
     onDragEnter,
     onDragLeave,
     onDragOver,
-    isHidden
+    isHidden,
+    chosen
   } = props
   const { item, isGroup, parentId, depth } = row
   const groupHasChildren = Boolean(
@@ -82,6 +83,7 @@ function TreeListRow (props) {
     staticList,
     selectedItemId: activeItemId,
     rowSelected: selectedRowKey === row.key,
+    chosen,
     del,
     openAll,
     openMoveModal,

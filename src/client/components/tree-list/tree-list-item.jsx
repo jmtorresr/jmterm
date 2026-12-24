@@ -23,6 +23,7 @@ function areEqual (prevProps, nextProps) {
     prevProps.indentCapped === nextProps.indentCapped &&
     prevSelected === nextSelected &&
     prevRowSelected === nextRowSelected &&
+    prevProps.chosen === nextProps.chosen &&
     prevProps.item.id === nextProps.item.id &&
     prevProps.itemLevel === nextProps.itemLevel &&
     prevProps.itemColor === nextProps.itemColor &&
@@ -70,7 +71,8 @@ function TreeListItem (props) {
   } = props
   const cls = classnames(
     {
-      selected: selectedItemId === item.id,
+      selected: props.chosen || selectedItemId === item.id,
+      chosen: props.chosen,
       // the keyboard cursor: the row the arrow keys are on, enter acts on it
       'kb-selected': props.rowSelected
     },
@@ -120,6 +122,7 @@ function TreeListItem (props) {
     title: titleAll,
     draggable: true,
     'data-touch-drag': 'bookmark',
+    'aria-selected': isGroup ? undefined : Boolean(props.chosen || selectedItemId === item.id),
     'data-item-id': item.id,
     'data-parent-id': props.parentId,
     'data-is-group': isGroup ? 'true' : 'false',

@@ -8,6 +8,7 @@ import buildGroupData from '../bookmark-form/common/bookmark-group-tree-format'
 import { Tree, Button, Input } from 'antd'
 import Modal from '../common/modal'
 import { auto } from 'manate/react'
+import { moveToGroup } from './tree-list-select.js'
 const e = window.translate
 
 const rootId = '__root__'
@@ -61,14 +62,17 @@ export default auto(function MoveItemModal (props) {
   const {
     openMoveModal,
     moveItem,
+    moveItemIds,
     moveItemIsGroup,
     bookmarkGroups
   } = props.store
+  const several = !moveItemIsGroup && moveItemIds?.length > 1
 
   function onCancelMoveItem () {
     window.store.storeAssign({
       openMoveModal: false,
       moveItem: null,
+      moveItemIds: [],
       moveItemIsGroup: false
     })
   }
@@ -92,7 +96,8 @@ export default auto(function MoveItemModal (props) {
     }
     return (bg.bookmarkIds || []).includes(moveItem.id)
   })
-  const currentParentId = currentParent?.id
+  // several may come from different folders, any of them is a valid target
+  const currentParentId = several ? undefined : currentParent?.id
 
   // Build tree data with disabled folder for self and current parent
   const data = buildGroupData(bookmarkGroups, moveItemIsGroup ? moveItem.id : null, false, currentParentId)
@@ -141,6 +146,10 @@ export default auto(function MoveItemModal (props) {
     const group = groupMap.get(groupId)
     if (!group && groupId !== rootId) {
       return
+    }
+    if (several) {
+      moveToGroup(bookmarkGroups, [...moveItemIds], groupId)
+      return onCancelMoveItem()
     }
     // Find and update the original parent group
     const currentParentGroup = bookmarkGroups.find(bg => {

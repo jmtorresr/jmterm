@@ -99,17 +99,33 @@ export default auto(function SimpleServers ({ store }) {
     ]
   }
 
+  function severalItems () {
+    const list = tree.current
+    return [
+      { key: 'connect', label: e('simpleConnect'), onClick: list.handleConnectSelected },
+      { key: 'move', label: e('simpleMove'), onClick: list.handleMoveSelected },
+      divider,
+      { key: 'del', danger: true, label: e('del'), onClick: list.handleDeleteSelected }
+    ]
+  }
+
   function handleContextMenu (event) {
     const row = event.target.closest('.tree-item')
     if (!row) return setTarget(null)
     const id = row.getAttribute('data-item-id')
     const isGroup = row.getAttribute('data-is-group') === 'true'
+    const chosen = tree.current?.getSelectedIds() || []
+    if (!isGroup && chosen.length > 1 && chosen.includes(id)) {
+      return setTarget({ several: true })
+    }
+    tree.current?.handleClearSelection()
     if (!isGroup) setSelected(id)
     setTarget({ id, isGroup })
   }
 
   function items () {
     if (!target) return emptyItems()
+    if (target.several) return severalItems()
     const list = target.isGroup ? store.bookmarkGroups : bookmarks
     const item = list.find(d => d.id === target.id)
     if (!item) return emptyItems()

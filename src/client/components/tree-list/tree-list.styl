@@ -1,4 +1,5 @@
 .tree-item
+  user-select none
   flex 1
   min-width 0
   display flex
@@ -24,6 +25,9 @@
     background #000
     color #eee
     cursor pointer
+  &.chosen
+    background unquote('color-mix(in srgb, var(--primary) 26%, var(--main))')
+    color var(--text)
   &.item-dragover-top
     border 2px solid var(--primary)
 .tree-item-title
@@ -89,10 +93,30 @@
   padding 8px
 
 .tree-list
+  position relative
+  &.has-selection .item-list-wrap
+    padding-bottom 40px
   display flex
   flex-direction column
   height 100%
   overflow hidden
+
+.tree-selection-bar
+  position absolute
+  left 0
+  right 4px
+  bottom 4px
+  z-index 5
+  display flex
+  align-items center
+  gap 2px
+  padding 4px 4px 4px 10px
+  border-radius 6px
+  background var(--main)
+  border 1px solid var(--primary)
+.tree-selection-count
+  flex 1
+  min-width 0
 
 .tree-list-header
   flex-shrink 0

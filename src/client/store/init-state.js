@@ -299,6 +299,7 @@ export default () => {
     // move item
     openMoveModal: false,
     moveItem: null,
+    moveItemIds: [],
     moveItemIsGroup: false
   }
 }
