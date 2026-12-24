@@ -2,6 +2,7 @@
  * terminal/sftp wrapper
  */
 import { createRef, lazy, Suspense } from 'react'
+import { createPortal } from 'react-dom'
 import { Component } from 'manate/react/class-components'
 import { dropTab } from '../tabs/on-tab-drop.js'
 import Term from '../terminal/terminal.jsx'
@@ -22,7 +23,9 @@ import {
   terminalWebType,
   terminalTelnetType,
   terminalFtpType,
-  terminalSpiceType
+  terminalSpiceType,
+  footerHeight,
+  remoteMonitorBarHeight
 } from '../../common/constants'
 import { refs } from '../common/ref'
 import { getRunTargets, setConfirmedBroadcast } from '../../common/production-guard.js'
@@ -34,6 +37,11 @@ import SessionControl from './session-control'
 import NativeRdpSession from '../rdp/native-rdp-session.jsx'
 import { isNativeRdpTab } from '../rdp/native-rdp.js'
 import LazyBoundary from '../common/lazy-boundary'
+import filesHost from '../simple/files-host'
+import {
+  filesWanted, hasPanelFiles, hidesSessionToolbar, simpleFollowHeight, simpleTabsHeight
+} from '../../common/simple-ui.js'
+import { isRemoteMonitorBarVisible } from '../remote-monitor/visibility'
 import './session.styl'
 
 const RdpSession = lazy(() => import('../rdp/rdp-session'))
@@ -75,6 +83,27 @@ export default class SessionWrapper extends Component {
     }
   }
 
+  // The Simple interface shows the files in its left panel.
+  get filesInPanel () {
+    return window.store.isSimpleUi && hasPanelFiles(this.props.tab)
+  }
+
+  // Not before its files are wanted: following asks a remote for its shell
+  // over a second channel.
+  get filesWanted () {
+    return filesWanted(this.props.tab, this.props.config.simpleOpenFiles, window.store.simpleFilesAsked)
+  }
+
+  get followSsh () {
+    return window.store.isSimpleUi
+      ? !!this.props.config.simpleFollowTerminal && this.filesWanted
+      : this.state.sftpPathFollowSsh
+  }
+
+  get broadcastInput () {
+    return this.state.broadcastInput || (window.store.isSimpleUi && window.store.simpleBroadcast)
+  }
+
   minWithForSplit = 640
   minHeightForSplit = 400
 
@@ -108,7 +137,7 @@ export default class SessionWrapper extends Component {
       width,
       height
     } = this.props
-    if (this.isDisabled()) {
+    if (this.isDisabled() || window.store.isSimpleUi) {
       return false
     }
     return width > this.minWithForSplit ||
@@ -154,7 +183,7 @@ export default class SessionWrapper extends Component {
     // Focus can move between visible sessions without a bubbling click, e.g.
     // by tabbing into an address field or pressing its reload button.
     if (store.activeTabId !== tab.id) store.activeTabId = tab.id
-    if (!tab.sshSftpSplitView || !this.canSplitView()) return
+    if (!this.filesInPanel && (!tab.sshSftpSplitView || !this.canSplitView())) return
     // Changing tab.pane here would also trigger a directory refresh.
     const pane = target.classList.contains('sftp-wrap') ? paneMap.fileManager : paneMap.terminal
     if (store.splitPaneFocus?.id !== tab.id || store.splitPaneFocus.pane !== pane) {
@@ -166,7 +195,8 @@ export default class SessionWrapper extends Component {
     const { tab, activeTabId } = this.props
     const { store } = window
     if (store.splitPaneFocus?.id === tab.id &&
-      (activeTabId !== tab.id || !tab.sshSftpSplitView || !this.canSplitView())) {
+      (activeTabId !== tab.id ||
+        (!this.filesInPanel && (!tab.sshSftpSplitView || !this.canSplitView())))) {
       store.splitPaneFocus = null
     }
   }
@@ -204,6 +234,9 @@ export default class SessionWrapper extends Component {
   }
 
   toggleCheckSftpPathFollowSsh = () => {
+    if (window.store.isSimpleUi) {
+      return window.store.setConfig({ simpleFollowTerminal: !this.props.config.simpleFollowTerminal })
+    }
     this.setState(prevState => ({
       sftpPathFollowSsh: !prevState.sftpPathFollowSsh
     }))
@@ -241,10 +274,9 @@ export default class SessionWrapper extends Component {
 
   renderTerminals = percent => {
     const {
-      sessionOptions,
-      sftpPathFollowSsh,
-      broadcastInput
+      sessionOptions
     } = this.state
+    const { followSsh: sftpPathFollowSsh, broadcastInput } = this
     const {
       tab
     } = this.props
@@ -407,9 +439,9 @@ export default class SessionWrapper extends Component {
     const {
       sessionOptions,
       enableSftp,
-      sftpPathFollowSsh,
       cwd
     } = this.state
+    const { followSsh: sftpPathFollowSsh, filesInPanel } = this
     const { pane, id, sshSftpSplitView } = this.props.tab
     if (
       this.isNotTerminalType() ||
@@ -430,6 +462,27 @@ export default class SessionWrapper extends Component {
       hideLocal: this.state.split.hideLocal && split,
       pane,
       ...this.paneSize(percent)
+    }
+    if (filesInPanel) {
+      const { store } = window
+      const shown = store.activeTabId === id && store.simplePanelTab === 'files' &&
+        store.simplePanelOpen && !store.fullscreen && this.filesWanted
+      const monitor = isRemoteMonitorBarVisible(store) ? remoteMonitorBarHeight : 0
+      Object.assign(exts, {
+        sshSftpSplitView: shown,
+        hideLocal: true,
+        compact: true,
+        width: store.leftSidePanelWidth,
+        height: Math.max(0, store.height - store.topBarHeight - simpleTabsHeight -
+          simpleFollowHeight - footerHeight - monitor)
+      })
+      return createPortal(
+        <div hidden={!shown}>
+          <Sftp {...exts} />
+        </div>,
+        filesHost,
+        id
+      )
     }
     return (
       <div className={cls}>
@@ -635,7 +688,7 @@ export default class SessionWrapper extends Component {
         ref={this.domRef}
         {...divProps}
       >
-        <SessionControl
+        {!(window.store.isSimpleUi && hidesSessionToolbar(tab, this.props.config.simpleShowTools)) && <SessionControl
           tab={this.props.tab}
           isActive={isActive}
           isMobile={window.store.isMobile}
@@ -646,9 +699,9 @@ export default class SessionWrapper extends Component {
           canSplitView={this.canSplitView()}
           split={this.state.split}
           updateSplit={this.updateSplit}
-          sftpPathFollowSsh={this.state.sftpPathFollowSsh}
+          sftpPathFollowSsh={this.followSsh}
           keepaliveEnabled={!!this.props.tab.keepaliveEnabled}
-          broadcastInput={this.state.broadcastInput}
+          broadcastInput={this.broadcastInput}
           wrapDisabled={this.state.wrapDisabled}
           config={this.props.config}
           terminalOverrides={this.state.terminalOverrides}
@@ -665,7 +718,7 @@ export default class SessionWrapper extends Component {
           onOpenSearch={this.handleOpenSearch}
           onOpenContextMenu={this.handleOpenContextMenu}
           onExitGracefully={this.handleExitGracefully}
-        />
+                                                                                                      />}
         {isActive && <TermSearch tab={tab} store={window.store} />}
         <Suspense fallback={null}>
           {this.renderViews()}

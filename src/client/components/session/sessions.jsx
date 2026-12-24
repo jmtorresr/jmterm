@@ -8,6 +8,7 @@ import {
   splitConfig
 } from '../../common/constants.js'
 import pixed from '../layout/pixed'
+import { hidesSessionToolbar } from '../../common/simple-ui.js'
 
 export default class Sessions extends Component {
   // Function to reload a tab using store.reloadTab
@@ -34,6 +35,9 @@ export default class Sessions extends Component {
       tabsHeight -
       termControlHeight
   }
+
+  // the terminal takes the room of a toolbar that is not there
+  computeBareHeight = height => height - this.props.tabsHeight
 
   computeSessionStyle = (batch) => {
     const style = this.props.styles[batch] || this.props.styles[0] || {}
@@ -90,6 +94,9 @@ export default class Sessions extends Component {
           'editTab'
         ]),
         currentBatchTabId
+      }
+      if (window.store.isSimpleUi && hidesSessionToolbar(tab, config.simpleShowTools)) {
+        sessProps.computeHeight = this.computeBareHeight
       }
       return (
         <div {...sessionWrapProps} key={id}>

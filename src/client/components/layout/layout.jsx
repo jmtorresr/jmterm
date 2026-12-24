@@ -41,7 +41,10 @@ export default auto(function Layout (props) {
       resizeTrigger,
       inActiveTerminal,
       shortcutBarVisible,
-      shortcutBarKbOffset
+      shortcutBarKbOffset,
+      isSimpleUi,
+      simplePanelWidth,
+      topBarHeight
     } = props.store
     const monitorHeight = isRemoteMonitorBarVisible(props.store) ? remoteMonitorBarHeight : 0
     // a pin left on while the panel is docked in the right side panel reserves
@@ -51,12 +54,14 @@ export default auto(function Layout (props) {
       !quickCommandsInRightPanel
       ? quickCommandBoxHeight
       : 0
-    const h = height - footerHeight - monitorHeight - qmPinnedHeight - (shortcutBarVisible ? shortcutBarHeight + shortcutBarKbOffset : 0) + resizeTrigger
-    const l = pinned && !isMobile ? leftSideBarWidth + leftSidePanelWidth : leftSideBarWidth
+    const h = height - topBarHeight - footerHeight - monitorHeight - qmPinnedHeight - (shortcutBarVisible ? shortcutBarHeight + shortcutBarKbOffset : 0) + resizeTrigger
+    const l = isSimpleUi
+      ? simplePanelWidth
+      : pinned && !isMobile ? leftSideBarWidth + leftSidePanelWidth : leftSideBarWidth
     const r = rightPanelVisible && rightPanelPinned && !isMobile ? rightPanelWidth : 0
     return {
       height: h,
-      top: 0,
+      top: topBarHeight,
       left: l,
       width: Math.max(0, width - l - r)
     }
@@ -75,13 +80,15 @@ export default auto(function Layout (props) {
     layout,
     ...styles,
     splits,
-    layoutStyle: { ...pixedLayoutStyle, '--sidebar-inset': pixedLayoutStyle.left }
+    layoutStyle: { ...pixedLayoutStyle, '--sidebar-inset': store.isSimpleUi ? '0px' : pixedLayoutStyle.left }
   }
   const sizes = calcSessionSize(layout, width, height, splits)
-  const leftControls = isMac && !store.isSystemTitleBar && !store.isMobile
+  const leftControls = !store.isSimpleUi && isMac && !store.isSystemTitleBar && !store.isMobile
     ? (window.et.isWebApp ? 42 : 72)
     : 0
   const tabBars = getTabBarLayout(styles.wrapStyles, layoutSize, leftControls)
+  // the top bar of the Simple interface has the layout menu
+  if (store.isSimpleUi) tabBars.forEach(bar => { bar.showLayoutMenu = false })
 
   function renderSessions (conf, layout) {
     const {
@@ -181,7 +188,7 @@ export default auto(function Layout (props) {
     <RemoteMonitorBar
       key='RemoteMonitorBar'
       store={store}
-      style={{ left: layoutSize.left, width, height: remoteMonitorBarHeight }}
+      style={{ left: store.isSimpleUi ? 0 : layoutSize.left, width: store.isSimpleUi ? layoutSize.left + width : width, height: remoteMonitorBarHeight }}
     />,
     <Footer
       key='Footer'

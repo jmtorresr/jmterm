@@ -19,6 +19,7 @@ import triggerExtend from './trigger'
 import sessionExtend from './session'
 import settingExtend from './setting'
 import sidebarExtend from './sidebar'
+import simpleUiExtend from './simple-ui'
 import sysMenuExtend from './system-menu'
 import tabExtend from './tab'
 import layoutExtend from './layout'
@@ -49,6 +50,7 @@ import {
 import getInitItem from '../common/init-setting-item'
 import createTitle from '../common/create-title'
 import buildMap from '../common/build-map'
+import { simpleBarHeight } from '../common/simple-ui.js'
 import {
   theme
 } from 'antd'
@@ -64,6 +66,24 @@ class Store {
 
   get width () {
     return window.store.innerWidth
+  }
+
+  // The Simple interface is an option of the desktop layout: a phone sized
+  // window keeps the mobile one, whatever the setting says.
+  get isSimpleUi () {
+    const { store } = window
+    return store._config.uiMode === 'simple' && !store.isMobile
+  }
+
+  // height taken at the top of the window by the Simple interface's bar
+  get topBarHeight () {
+    return window.store.isSimpleUi ? simpleBarHeight : 0
+  }
+
+  // width the open panel of the Simple interface takes from the terminals
+  get simplePanelWidth () {
+    const { store } = window
+    return store.simplePanelOpen ? store.leftSidePanelWidth : 0
   }
 
   // Apply viewport limits to both the displayed size and keyboard resizing.
@@ -97,7 +117,7 @@ class Store {
   // every platform: sidebarWidth when open, 0 when hidden.
   get leftSideBarWidth () {
     const { store } = window
-    return store._leftSideBarOpen ? sidebarWidth : 0
+    return store._leftSideBarOpen && !store.isSimpleUi ? sidebarWidth : 0
   }
 
   // Same as leftSidePanelWidth: full-screen drawer on mobile, width not
@@ -213,7 +233,7 @@ class Store {
     const { currentTab: tab, showModal, splitPaneFocus } = this
     if (!tab || showModal || tab.enableSftp === false) return false
     if (tab.type === terminalFtpType) return true
-    const pane = tab.sshSftpSplitView && splitPaneFocus?.id === tab.id
+    const pane = (tab.sshSftpSplitView || this.isSimpleUi) && splitPaneFocus?.id === tab.id
       ? splitPaneFocus.pane
       : tab.pane
     return pane === paneMap.fileManager
@@ -391,6 +411,7 @@ triggerExtend(Store)
 sessionExtend(Store)
 settingExtend(Store)
 sidebarExtend(Store)
+simpleUiExtend(Store)
 sysMenuExtend(Store)
 tabExtend(Store)
 layoutExtend(Store)

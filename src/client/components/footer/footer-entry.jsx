@@ -17,6 +17,7 @@ import TriggerSessionModal from '../triggers/trigger-session-modal'
 import AIIcon from '../icons/ai-icon'
 import { isAIDisabled } from '../../common/ai-feature'
 import CmdHistory from './cmd-history'
+import SimpleStatus from '../simple/simple-status'
 import QmRunStatus from '../quick-commands/qm-run-status'
 import QmRunInTabs from '../quick-commands/qm-run-in-tabs'
 import QmRecordStatus from '../quick-commands/qm-record-status'
@@ -224,12 +225,15 @@ export default auto(function FooterEntry (props) {
     rightPanelVisible,
     rightPanelPinned,
     rightPanelWidth,
-    isMobile
+    isMobile,
+    isSimpleUi
   } = props.store
+  // the Simple interface keeps the less used tools behind its own switch
+  const showTools = !isSimpleUi || props.store.config.simpleShowTools
   const w = leftSideBarWidth + leftSidePanelWidth
   // icon bar hidden: show a control on the left of the footer to bring the
   // sidebar back
-  const showSidebarIcon = leftSideBarWidth === 0
+  const showSidebarIcon = leftSideBarWidth === 0 && !isSimpleUi
     ? (
       <div className='terminal-footer-unit terminal-footer-show-sidebar'>
         <DoubleRightOutlined
@@ -248,7 +252,9 @@ export default auto(function FooterEntry (props) {
   // space. Mobile reserves nothing on either side, matching layout.jsx, and the
   // right panel has no pin control there at all.
   const footerStyle = {}
-  if (openedSideBar && !isMobile) {
+  if (isSimpleUi) {
+    footerStyle.left = 0
+  } else if (openedSideBar && !isMobile) {
     footerStyle.left = `${w}px`
   }
   if (rightPanelVisible && rightPanelPinned && !isMobile) {
@@ -263,24 +269,25 @@ export default auto(function FooterEntry (props) {
     <div {...sideProps}>
       <div className='terminal-footer-flex'>
         {showSidebarIcon}
+        {isSimpleUi && <SimpleStatus store={props.store} />}
         {inActiveFileManager && <TransferFooter key={props.store.activeTabId} store={props.store} />}
-        {showTerminal && !isAIDisabled() && renderAIIcon()}
+        {showTerminal && showTools && !isAIDisabled() && renderAIIcon()}
         {showTerminal && renderCmdHistory()}
         {showTerminal && renderQuickCommands()}
         {showTerminal && <QmRunStatus store={props.store} />}
         <QmRunInTabs store={props.store} />
         <QmRecordStatus store={props.store} />
         <QmPrompt store={props.store} />
-        {showTerminal && renderTriggers()}
+        {showTerminal && showTools && renderTriggers()}
         {/* Keep an unsent batch command when focus moves to the file side of a split. */}
-        {inActiveTerminal && renderBatchInputs()}
-        {showTerminal && !isLoading() && (
+        {inActiveTerminal && showTools && renderBatchInputs()}
+        {showTerminal && showTools && !isLoading() && (
           <TerminalViewButton
             key={props.store.activeTabId}
             pane={refs.get('term-' + props.store.activeTabId)}
           />
         )}
-        {showTerminal && renderEncodingInfo()}
+        {showTerminal && showTools && renderEncodingInfo()}
         {showTerminal && renderInfoIcon()}
       </div>
     </div>

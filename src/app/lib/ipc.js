@@ -400,7 +400,10 @@ function initIpc () {
     setTitleBarOverlay: (opts = {}) => {
       const win = globalState.get('win')
       if (win && process.platform === 'win32' && globalState.get('systemTitleBar')) {
-        win.setTitleBarOverlay(getOverlayColors({ 'main-dark': opts.color, text: opts.symbolColor }))
+        win.setTitleBarOverlay({
+          ...getOverlayColors({ 'main-dark': opts.color, text: opts.symbolColor }),
+          ...(Number.isInteger(opts.height) && { height: opts.height })
+        })
       }
     },
     changeHotkey: changeHotkeyReg(globalShortcut, globalState.get('win')),

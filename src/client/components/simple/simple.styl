@@ -1,0 +1,219 @@
+.simple-top
+  position absolute
+  top 0
+  left 0
+  right 0
+  height var(--top-bar-height)
+  z-index 190
+  background var(--main-dark)
+  .app-drag
+    height 100%
+.simple-bar
+  display flex
+  align-items center
+  gap 4px
+  padding 0 8px
+  > :not(.app-drag)
+    -webkit-app-region no-drag
+  .layout-dd-icon
+    width 18px
+    height 30px
+    margin-left -4px
+    font-size 10px
+  // the transfers icon was drawn for the icon column of the Classic interface
+  .control-icon-wrap
+    padding 4px 8px
+    .control-icon-label
+      display none
+  .window-controls
+    position static
+    flex none
+.simple-gap
+  flex 1
+  align-self stretch
+.simple-btn
+  flex none
+  display inline-flex
+  align-items center
+  gap 7px
+  height 30px
+  padding 0 10px
+  border 0
+  border-radius 6px
+  background none
+  color var(--text)
+  font inherit
+  white-space nowrap
+  cursor pointer
+  &:hover
+    background unquote('color-mix(in srgb, var(--text) 12%, transparent)')
+    color var(--text-light)
+  &:focus-visible
+    outline 2px solid var(--primary)
+    outline-offset -2px
+  &[aria-pressed=true]
+    background unquote('color-mix(in srgb, var(--primary) 32%, transparent)')
+    color var(--text-light)
+.simple-new
+  background #0077b3
+  color #fff
+  &:hover
+    background #0068a0
+    color #fff
+.simple-upgrade
+  color var(--success)
+.simple-search.ant-input-affix-wrapper
+  flex 0 1 330px
+  width auto
+  min-width 110px
+  margin-left 6px
+.simple-panel
+  position absolute
+  left 0
+  top var(--top-bar-height)
+  bottom var(--footer-stack-height, 36px)
+  z-index 100
+  display flex
+  flex-direction column
+  background var(--main)
+  border-right 1px solid var(--main-darker)
+  &[hidden]
+    display none
+.simple-tabs
+  flex none
+  display flex
+  height 40px
+  border-bottom 1px solid var(--main-darker)
+.simple-tab
+  flex 1
+  border 0
+  border-bottom 2px solid transparent
+  background none
+  color var(--text-dark)
+  font inherit
+  cursor pointer
+  &:hover
+    color var(--text-light)
+  &:focus-visible
+    outline 2px solid var(--primary)
+    outline-offset -2px
+  &[aria-selected=true]
+    border-color var(--primary)
+    color var(--text-light)
+.simple-servers
+  flex 1
+  min-height 0
+  display flex
+  flex-direction column
+  padding 6px 4px 6px 6px
+  overflow hidden
+  .tree-list
+    flex 1
+    min-height 0
+  // the chosen row, readable in light themes too
+  .tree-item.selected
+  .tree-item:hover
+    background rgba(0, 136, 204, .16)
+    color var(--text)
+  .tree-item-meta.is-production
+    color #e5484d
+.simple-files
+  flex 1
+  min-height 0
+  overflow hidden
+  // the status bar already says which server it is
+  .sftp-panel-title:not(:has(.sftp-expand-all))
+  .sftp-header-handle
+    display none
+.simple-follow
+  flex none
+  height 36px
+  display flex
+  align-items center
+  padding 0 12px
+  border-top 1px solid var(--main-darker)
+.simple-empty
+  padding 22px 14px
+  line-height 1.5
+  color var(--text-dark)
+.simple-ask-files
+  display flex
+  flex-direction column
+  align-items flex-start
+  gap 14px
+  p
+    margin 0
+.simple-status
+  display flex
+  align-items center
+  gap 12px
+  min-width 0
+  flex 1
+  height 36px
+  padding 0 12px
+  color var(--text-dark)
+  white-space nowrap
+  b
+    color var(--text)
+    font-weight 600
+  .simple-writing
+    color var(--primary)
+.simple-dot
+  flex none
+  width 8px
+  height 8px
+  margin-right -5px
+  border-radius 50%
+  background var(--text-dark)
+  &.success
+    background var(--success)
+  &.error
+    background var(--error)
+  &.processing
+    background var(--primary)
+.simple-production
+  color var(--error)
+.simple-welcome
+  display flex
+  flex-direction column
+  align-items center
+  justify-content center
+  padding 20px
+  text-align center
+  b
+    font-size 19px
+    font-weight 600
+    color var(--text-light)
+  p
+    margin 8px 0 0
+    color var(--text-dark)
+.ui-simple
+  // the bar replaces the strip these panels kept clear for the window buttons
+  .right-side-panel
+  .right-side-panel.right-side-panel-pinned
+    top var(--top-bar-height)
+    padding-top 0
+    &::before
+      display none
+    .right-side-panel-content
+      top 55px
+  // with the screen split, a line marks the terminal the keyboard goes to
+  .sessions-split .session-wrap.session-current::after
+    content ''
+    position absolute
+    left 0
+    right 0
+    top 36px
+    height 2px
+    background var(--primary)
+    pointer-events none
+    z-index 5
+.fullscreen
+  .simple-top
+  .simple-panel
+    display none
+@media (max-width 900px)
+  .simple-top
+  .simple-status
+    .simple-label
+      display none

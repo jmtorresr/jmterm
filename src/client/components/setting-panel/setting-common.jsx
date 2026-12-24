@@ -1,4 +1,4 @@
-import { Input, Select, Space, Switch } from 'antd'
+import { Input, Radio, Select, Space, Switch } from 'antd'
 import { MoonOutlined, SunOutlined } from '@ant-design/icons'
 import { isWin, proxyHelpLink } from '../../common/constants'
 import createEditLangLink from '../../common/create-lang-edit-link'
@@ -55,6 +55,23 @@ export default function commonGroups ({ config, store, save }) {
       title: e('settingsAppearance'),
       rows: [
         {
+          key: 'uiMode',
+          aliases: ['MobaXterm', 'GUI', e('layout')],
+          render: props => (
+            <Radio.Group
+              id={props.id}
+              className='setting-ui-mode'
+              value={props.value || 'classic'}
+              options={['classic', 'simple'].map(value => ({
+                value,
+                label: e(value === 'simple' ? 'uiSimple' : 'uiClassic')
+              }))}
+              onChange={event => store.setUiMode(event.target.value)}
+            />
+          )
+        },
+        { key: 'simpleOpenFiles', hidden: config.uiMode !== 'simple' },
+        {
           key: 'theme',
           label: e('uiThemes'),
           render: props => (
@@ -79,7 +96,7 @@ export default function commonGroups ({ config, store, save }) {
             </Space>
           )
         },
-        { key: 'leftSideBarIcons', wide: true },
+        { key: 'leftSideBarIcons', wide: true, hidden: config.uiMode === 'simple' },
         { key: 'opacity', step: 0.05 },
         'useSystemTitleBar', 'screenReaderMode'
       ]

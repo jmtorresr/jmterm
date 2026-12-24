@@ -15,7 +15,7 @@ import HelpIcon from '../common/help-icon'
 const e = window.translate
 
 export default function LayoutMenu (props) {
-  const { layout } = props
+  const { layout, icon = <LayoutOutlined /> } = props
   const [activeTab, setActiveTab] = useState('layout')
 
   const tabItems = [
@@ -59,7 +59,7 @@ export default function LayoutMenu (props) {
       trigger={['click']}
     >
       <span className='tabs-dd-icon layout-dd-icon' title={e('layout')}>
-        <LayoutOutlined />
+        {icon}
       </span>
     </Dropdown>
   )

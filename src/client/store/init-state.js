@@ -9,6 +9,7 @@ import {
   infoTabs,
   openedSidebarKey,
   sidebarPinnedKey,
+  simplePanelOpenKey,
   leftSideBarOpenKey,
   pinnedQuickCommandBarKey,
   sftpDefaultSortSettingKey,
@@ -229,6 +230,13 @@ export default () => {
     addPanelWidth: parseInt(ls.getItem(addPanelWidthLsKey), 10) || 300,
     menuOpened: false,
     pinned: ls.getItem(sidebarPinnedKey) === 'true',
+
+    // Simple interface, see store/simple-ui.js
+    simplePanelOpen: ls.getItem(simplePanelOpenKey) !== 'false',
+    simplePanelTab: 'servers',
+    simpleQuery: '',
+    simpleBroadcast: false,
+    simpleFilesAsked: [], // ids of the tabs whose files the user opened
 
     // info/help modal
     showInfoModal: false,

@@ -14,6 +14,14 @@ export default function NoSessionPanel ({ height, onNewTab, onNewSsh, batch }) {
       height: height + 'px'
     }
   }
+  if (window.store.isSimpleUi) {
+    return (
+      <div className='no-sessions simple-welcome' {...props}>
+        <b>{e('simpleWelcome')}</b>
+        <p>{e('simpleWelcomeHelp')}</p>
+      </div>
+    )
+  }
   const handleClick = () => {
     window.openTabBatch = batch
   }

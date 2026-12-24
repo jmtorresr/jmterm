@@ -8,6 +8,7 @@ import UpdateCheck from './upgrade'
 import SettingModal from '../setting-panel/setting-modal'
 import TextEditor from '../text-editor/text-editor-entry'
 import Sidebar from '../sidebar'
+import SimpleUi from '../simple/simple-ui'
 import { TransferContext } from '../sidebar/transfer-modal'
 import CssOverwrite from '../bg/css-overwrite'
 import UiTheme from './ui-theme'
@@ -201,7 +202,8 @@ export default auto(function Index (props) {
     // class drives the docked-layout CSS, so it has to follow the same gate as the
     // layout maths in layout.jsx, or a pin persisted from a desktop session
     // would restyle the mobile layout.
-    pinned: pinned && !store.isMobile,
+    pinned: pinned && !store.isMobile && !store.isSimpleUi,
+    'ui-simple': store.isSimpleUi,
     'not-win': !isWin,
     // the pinned quick-command box only shapes the layout while it is actually
     // in the footer — docked in the right panel it renders there instead
@@ -220,6 +222,7 @@ export default auto(function Index (props) {
     className: cls,
     style: {
       '--tabs-height': store.tabsHeight + 'px',
+      '--top-bar-height': store.topBarHeight + 'px',
       '--left-side-bar-width': store.leftSideBarWidth + 'px',
       '--footer-stack-height': `${footerHeight + (remoteMonitorBarVisible ? remoteMonitorBarHeight : 0)}px`
     }
@@ -362,7 +365,7 @@ export default auto(function Index (props) {
           {...themeProps}
         />
         {store.isWindowControlsOverlay && (
-          <TitleBarOverlay {...themeProps} />
+          <TitleBarOverlay {...themeProps} height={store.topBarHeight || store.tabsHeight} />
         )}
         <CustomCss customCss={config.customCss} configLoaded={configLoaded} />
         {store.textEditorRequested && (
@@ -383,7 +386,9 @@ export default auto(function Index (props) {
           id='outside-context'
         >
           <TransferContext.Provider value={copiedTransfer}>
-            <Sidebar {...sidebarProps} />
+            {store.isSimpleUi
+              ? <SimpleUi store={store} />
+              : <Sidebar {...sidebarProps} />}
             <Layout store={store} />
           </TransferContext.Provider>
         </div>

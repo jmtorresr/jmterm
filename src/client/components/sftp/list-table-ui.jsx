@@ -202,6 +202,13 @@ export default class FileListTable extends Component {
         size: 100
       }]
     }
+    // a narrow panel has room for two columns
+    if (this.props.compact) {
+      return [
+        { id: 'name', max: 98, min: 2, size: 72 },
+        { id: 'size', max: 98, min: 2, size: 28 }
+      ]
+    }
     return this.state.properties
   }
 

@@ -1,12 +1,12 @@
-Copias de seguridad cifradas en GitHub, desde **Sincro**.
+Nueva interfaz **Simple**, opcional. La de siempre sigue igual y es la que verás al actualizar.
 
-- Cada copia incluye equipos, carpetas, contraseñas, comandos y ajustes. Se cifra en tu equipo antes de subirla.
-- Solo acepta repositorios privados.
-- Copia automática una vez al día si hay cambios. Se guardan las 30 últimas.
-- Al restaurar ves qué va a cambiar, y antes se guarda una copia de lo que tienes.
-- Para pasar todo a otro equipo: instala jmterm, conecta el repositorio y restaura.
+Para probarla: **Ajustes → Interfaz → Simple**. Para volver: **⚙ → Volver a la interfaz Clásica**. Las dos usan los mismos equipos, temas y copias.
 
-Si olvidas la contraseña de cifrado, las copias no se pueden abrir. Los archivos de claves SSH que tengas en el disco no se incluyen, solo su ruta.
+- Una barra arriba: nueva sesión, buscar equipo o IP, dividir la pantalla y escribir en todas las terminales.
+- Un panel a la izquierda con dos pestañas: **Equipos** y **Archivos**.
+- Doble clic para conectar y clic derecho para todo lo demás.
+- Al conectar se abre solo la terminal. Los archivos se conectan cuando entras en **Archivos**, porque hay equipos que no admiten las dos cosas a la vez. Si las quieres juntas, activa **Abrir los archivos al conectar**.
+- «Escribir en todas» pide confirmación si hay equipos de producción, y se apaga sola si abres otro.
 
 | Sistema | Archivo |
 |---|---|

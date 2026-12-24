@@ -319,9 +319,11 @@ export default auto(function QuickCommandsFooterBox (props) {
   // Mirrors the footer's left offset. Mobile reserves nothing for the side
   // panel — it is a full-screen drawer there (store.leftSidePanelWidth returns
   // the viewport width), so adding it would push the popup off-screen.
-  const w = openedSideBar && !isMobile
-    ? leftSideBarWidth + leftSidePanelWidth
-    : leftSideBarWidth
+  const w = store.isSimpleUi
+    ? store.simplePanelWidth
+    : openedSideBar && !isMobile
+      ? leftSideBarWidth + leftSidePanelWidth
+      : leftSideBarWidth
   // Keep the popup's horizontal extent in step with the footer (same `w`
   // expression above). A pinned right panel is a dock that reserves its width
   // in layout.jsx, so give that width up here too — otherwise the popup's right

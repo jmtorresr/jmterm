@@ -1,0 +1,146 @@
+/**
+ * Server list of the Simple interface: the bookmark tree filtered from the top
+ * bar, with everything else on the right click menu.
+ */
+
+import { useEffect, useRef, useState } from 'react'
+import { auto } from 'manate/react'
+import { Dropdown } from 'antd'
+import TreeList from '../tree-list/tree-list'
+import Modal from '../common/modal'
+import { refsStatic } from '../common/ref'
+import { defaultBookmarkGroupId, settingMap } from '../../common/constants'
+
+const e = window.translate
+const divider = { type: 'divider' }
+
+export default auto(function SimpleServers ({ store }) {
+  const tree = useRef(null)
+  const [selected, setSelected] = useState('')
+  const [target, setTarget] = useState(null)
+  const {
+    listStyle, leftSidePanelWidth, expandedKeys, bookmarks, bookmarksMap,
+    initLoadingData, simpleQuery
+  } = store
+
+  function connect (item) {
+    store.setSimpleQuery('')
+    store.openBookmarks([item.id])
+  }
+
+  useEffect(() => {
+    // Enter opens the row the arrows are on, or the first match
+    refsStatic.add('simple-servers', {
+      handleSearchKey: event => tree.current?.handleKeyDown(event)
+    })
+    return () => refsStatic.remove('simple-servers')
+  }, [])
+
+  function remove (item, isGroup) {
+    const mod = Modal.confirm({
+      title: `${e('del')} "${item.title || item.host || ''}"?`,
+      okText: e('del'),
+      cancelText: e('cancel'),
+      onCancel: () => mod.destroy(),
+      onOk: () => {
+        mod.destroy()
+        if (isGroup) return store.delBookmarkGroup(item)
+        store.onDelItem(item, settingMap.bookmarks)
+        store.delItem(item, settingMap.bookmarks)
+      }
+    })
+  }
+
+  // the tree handlers expect the event of the icon they were written for
+  const act = (name, ...args) => ({ domEvent }) => tree.current?.[name](domEvent, ...args)
+
+  function emptyItems () {
+    return [
+      { key: 'new', label: e('newBookmark'), onClick: () => store.newBookmarkOfType('ssh') },
+      { key: 'folder', label: e('simpleNewFolder'), onClick: () => tree.current?.handleNewBookmarkGroup() },
+      divider,
+      { key: 'expand', label: e('expandAll'), onClick: store.expandBookmarks },
+      { key: 'collapse', label: e('collapseAll'), onClick: store.collapseBookmarks }
+    ]
+  }
+
+  function groupItems (item) {
+    const fixed = item.id === defaultBookmarkGroupId
+    return [
+      { key: 'new', label: e('simpleNewHere'), onClick: () => store.newBookmarkOfType('ssh', item.id) },
+      { key: 'folder', label: e('simpleNewFolder'), onClick: () => tree.current?.addSubCat(null, item) },
+      { key: 'open', label: e('openAll'), onClick: () => tree.current?.openAll(item) },
+      divider,
+      { key: 'rename', label: e('rename'), onClick: act('editItem', item, true) },
+      {
+        key: 'production',
+        label: e(item.production ? 'unmarkProduction' : 'markProduction'),
+        onClick: () => store.toggleProductionGroup(item.id)
+      },
+      ...(fixed
+        ? []
+        : [
+            { key: 'move', label: e('simpleMove'), onClick: act('openMoveModal', item, true) },
+            divider,
+            { key: 'del', danger: true, label: e('del'), onClick: () => remove(item, true) }
+          ])
+    ]
+  }
+
+  function serverItems (item) {
+    return [
+      { key: 'connect', label: e('simpleConnect'), onClick: () => connect(item) },
+      divider,
+      { key: 'edit', label: e('edit'), onClick: act('editItem', item, false) },
+      { key: 'duplicate', label: e('duplicate'), onClick: act('duplicateItem', item) },
+      { key: 'move', label: e('simpleMove'), onClick: act('openMoveModal', item, false) },
+      divider,
+      { key: 'del', danger: true, label: e('del'), onClick: () => remove(item, false) }
+    ]
+  }
+
+  function handleContextMenu (event) {
+    const row = event.target.closest('.tree-item')
+    if (!row) return setTarget(null)
+    const id = row.getAttribute('data-item-id')
+    const isGroup = row.getAttribute('data-is-group') === 'true'
+    if (!isGroup) setSelected(id)
+    setTarget({ id, isGroup })
+  }
+
+  function items () {
+    if (!target) return emptyItems()
+    const list = target.isGroup ? store.bookmarkGroups : bookmarks
+    const item = list.find(d => d.id === target.id)
+    if (!item) return emptyItems()
+    return target.isGroup ? groupItems(item) : serverItems(item)
+  }
+
+  const props = {
+    ref: tree,
+    type: settingMap.bookmarks,
+    staticList: true,
+    hideSearch: true,
+    filter: simpleQuery,
+    bookmarks: bookmarks || [],
+    bookmarksMap,
+    bookmarkGroups: store.getBookmarkGroupsTotal(),
+    bookmarkGroupTree: store.bookmarkGroupTree,
+    expandedKeys,
+    listStyle,
+    leftSidePanelWidth,
+    initLoadingData,
+    activeItemId: selected,
+    currentItemId: store.currentTab?.srcId,
+    // touch screens have no double click
+    onClickItem: store.isTouchDevice ? connect : item => setSelected(item.id),
+    onDoubleClickItem: connect
+  }
+  return (
+    <Dropdown menu={{ items: items() }} trigger={['contextMenu']}>
+      <div className='simple-servers' onContextMenuCapture={handleContextMenu}>
+        <TreeList {...props} />
+      </div>
+    </Dropdown>
+  )
+})

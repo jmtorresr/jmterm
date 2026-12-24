@@ -295,6 +295,8 @@ export default class Tabs extends Component {
   }
 
   shouldRenderWindowControl = () => {
+    // the top bar of the Simple interface has the window buttons
+    if (window.store.isSimpleUi) return false
     const { layout, batch } = this.props
     const batchToRender = {
       c1: 0,

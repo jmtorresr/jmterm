@@ -58,6 +58,10 @@ export function pageSettings () {
     ...Object.fromEntries(toggles.map(k => [k, bool])),
     ...Object.fromEntries(textFields.map(k => [k, string])),
     proxy: string,
+    uiMode: select([
+      { value: 'classic', label: e('uiClassic') },
+      { value: 'simple', label: e('uiSimple') }
+    ]),
     tabDoubleClickAction: select([
       { value: 'duplicate', label: e('duplicate') },
       { value: 'close', label: close === turnOff ? e('closeCurrentTab') : close },

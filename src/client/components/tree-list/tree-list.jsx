@@ -42,7 +42,7 @@ export default class ItemListTree extends Component {
     super(props)
     this.state = {
       ready: false,
-      keyword: '',
+      keyword: (props.filter || '').trim(),
       parentId: '',
       showNewBookmarkGroupForm: false,
       bookmarkGroupTitle: '',
@@ -68,6 +68,12 @@ export default class ItemListTree extends Component {
         ready: true
       })
     }, 0)
+  }
+
+  componentDidUpdate (prevProps) {
+    // the Simple interface filters the list from its top bar
+    const { filter } = this.props
+    if (filter !== undefined && filter !== prevProps.filter) this.handleChange(filter)
   }
 
   componentWillUnmount () {
@@ -882,7 +888,7 @@ export default class ItemListTree extends Component {
               : this.renderNewButtons()
           }
           {
-            this.renderSearch()
+            this.props.hideSearch ? null : this.renderSearch()
           }
         </div>
         <div
