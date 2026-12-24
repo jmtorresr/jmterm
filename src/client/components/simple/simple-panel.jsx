@@ -84,7 +84,7 @@ export default auto(function SimplePanel ({ store }) {
         </div>
       )}
       {showFiles && !available && (
-        <div className='simple-empty'>{e(tab ? 'simpleNoFiles' : 'simpleFilesEmpty')}</div>
+        <div className='simple-empty'>{e(tab?.pane === 'fileManager' || tab?.type === 'ftp' ? 'simpleFilesOpen' : tab ? 'simpleNoFiles' : 'simpleFilesEmpty')}</div>
       )}
       <PanelDragHandle
         min={200}

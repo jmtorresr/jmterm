@@ -24,7 +24,8 @@ import {
   typeMap, maxSftpHistory, paneMap,
   fileTypeMap,
   terminalSerialType,
-  terminalFtpType
+  terminalFtpType,
+  statusMap
 } from '../../common/constants'
 import { hasFileInClipboardText } from '../../common/clipboard'
 import { credentialsFromProvider } from '../../common/credential-provider.jsx'
@@ -65,6 +66,12 @@ export default class Sftp extends Component {
     refs.add(this.id, this)
     if (this.props.isFtp) {
       this.initFtpData()
+    }
+    // Changing the interface draws the files of an open session anew: its
+    // terminal is already connected and will not announce it again.
+    const term = refs.get('term-' + this.props.tab.id)
+    if (term?.sessionEndpoint && this.props.tab.status === statusMap.success) {
+      this.initData(this.props.tab.id, term.port, term.sessionEndpoint)
     }
     this.timer = setTimeout(() => {
       this.setState({

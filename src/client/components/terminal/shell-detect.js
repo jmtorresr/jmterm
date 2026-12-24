@@ -23,13 +23,12 @@ export async function detectRemoteShell (pid) {
     r = await runCmd(pid, accountShellCommand, { silent: true })
   } catch (err) {
     // Non-fatal: the interactive shell already opened, so the terminal keeps
-    // working. This commonly happens when the server limits concurrent
-    // sessions (sshd MaxSessions) or the account uses a forced/restricted
-    // command, which rejects the auxiliary exec channel with
-    // "(SSH) Channel open failure: open failed". A refused channel still
-    // means a normal ssh host, so keep assuming a POSIX login shell.
-    console.warn('detectRemoteShell: exec channel rejected by server, assuming sh —', err?.message || err)
-    return 'sh'
+    // working. A server that limits its sessions (sshd MaxSessions) refuses
+    // this channel, but so do switches and other devices that are no POSIX
+    // shell at all, and a script guessed for `sh` ends up typed on their
+    // console. Unknown stays unknown: no integration there.
+    console.warn('detectRemoteShell: exec channel rejected by server, shell unknown —', err?.message || err)
+    return ''
   }
 
   // Anything that is not a shell path - an error banner, a prompt, nothing -
@@ -38,8 +37,7 @@ export async function detectRemoteShell (pid) {
   return parseRemoteShell(r)
 }
 
-// Approval requires a verified executable. detectRemoteShell assumes 'sh' on
-// a refused channel for terminal startup, which would grant an exemption here.
+// Approval requires a verified executable, not only a known kind of shell.
 export async function probeAccountShell (pid) {
   let timer
   try {

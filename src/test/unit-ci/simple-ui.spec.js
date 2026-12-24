@@ -33,6 +33,13 @@ describe('files of the Simple interface', () => {
   })
 })
 
+test('only a terminal hidden behind its files is brought back', () => {
+  assert.equal(ui.showsFilePane({ ...ssh, pane: 'fileManager' }), true)
+  assert.equal(ui.showsFilePane(ssh), false)
+  assert.equal(ui.showsFilePane({ ...ssh, pane: 'fileManager', enableSsh: false }), false)
+  assert.equal(ui.showsFilePane(undefined), false)
+})
+
 test('the session toolbar stays where it is needed', () => {
   assert.equal(ui.hidesSessionToolbar(ssh, false), true)
   assert.equal(ui.hidesSessionToolbar(ssh, true), false)

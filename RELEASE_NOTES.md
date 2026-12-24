@@ -1,4 +1,9 @@
-Corrige un error de la 6.11.0: **Ajustes** no se abría con la interfaz Simple activada.
+Corrige errores de la 6.11.0:
+
+- **Ajustes** no se abría con la interfaz Simple activada.
+- Al cambiar de interfaz con un equipo conectado, sus archivos dejaban de abrirse.
+- «Seguir la carpeta de la terminal» podía escribir un script en la consola de equipos que no son Linux, como los switches. Ahora, si el equipo no dice qué shell usa, no se le escribe nada.
+- Con un equipo de solo archivos, el panel decía que no tenía archivos.
 
 ## Novedades de la 6.11
 

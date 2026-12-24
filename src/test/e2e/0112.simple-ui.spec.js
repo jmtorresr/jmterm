@@ -218,6 +218,57 @@ test('with the setting on, double click connects and shows the files of the serv
   })
 })
 
+test('open sessions keep their files when the interface changes', async () => {
+  await withApp(async page => {
+    const file = page.locator('.sftp-item.real-file-item', { hasText: 'notas.txt' }).locator('visible=true')
+    await page.evaluate(() => window.store.openBookmarks(['nas']))
+    await trustHost(page)
+    await connected(page, 'nas')
+    await simple(page)
+    await page.locator('.simple-tab-files').click()
+    await expect(file).toHaveCount(1)
+    // the file view of Classic becomes the left panel
+    await page.evaluate(() => window.store.setUiMode('classic'))
+    await page.evaluate(() => { window.store.currentTab.pane = 'fileManager' })
+    await expect(file).toHaveCount(1)
+    await page.evaluate(() => window.store.setSimplePanelTab('servers'))
+    await simple(page)
+    await expect(page.locator('.simple-files').getByText('notas.txt')).toBeVisible()
+    await expect(page.locator('.session-current .xterm-screen')).toBeVisible()
+  })
+})
+
+test('nothing is typed on a device that does not say its shell', async () => {
+  await withApp(async page => {
+    await simple(page)
+    await page.evaluate(() => window.store.setConfig({ simpleFollowTerminal: true }))
+    await connect(page, 'nas')
+    await page.locator('.simple-tab-files').click()
+    await expect(page.locator('.simple-files').getByText('notas.txt')).toBeVisible()
+    await page.waitForTimeout(3000)
+    const screen = await page.evaluate(() => {
+      const { active } = window.refs.get('term-' + window.store.activeTabId).term.buffer
+      return Array.from({ length: active.length }, (_, i) => active.getLine(i).translateToString(true)).join('\n')
+    })
+    expect(screen).toContain('>')
+    expect(screen).not.toMatch(/eval|PS1|ELECTERM/)
+  })
+})
+
+test('a server with files only points at them', async () => {
+  await withApp(async page => {
+    await simple(page)
+    await page.evaluate(() => {
+      window.store.bookmarks.find(b => b.id === 'nas').enableSsh = false
+      window.store.openBookmarks(['nas'])
+    })
+    await trustHost(page)
+    await expect(page.locator('.session-current').getByText('notas.txt')).toBeVisible()
+    await page.locator('.simple-tab-files').click()
+    await expect(page.locator('.simple-empty')).toContainText('a la derecha')
+  })
+})
+
 test('the search field filters the list and Enter connects', async () => {
   await withApp(async page => {
     await simple(page)

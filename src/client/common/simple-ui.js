@@ -18,6 +18,11 @@ export function hasPanelFiles (tab) {
     tab.enableSftp !== false && tab.pane !== 'fileManager'
 }
 
+/** A session the Classic interface left on its files, seen instead of the terminal. */
+export function showsFilePane (tab) {
+  return !!tab && isShell(tab) && tab.enableSsh !== false && tab.pane === 'fileManager'
+}
+
 /**
  * May this session open its files? Some devices cannot take a file connection
  * next to the terminal, so a remote one waits until the user asks for them,

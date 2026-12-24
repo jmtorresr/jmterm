@@ -4,6 +4,7 @@
 
 import * as ls from '../common/safe-local-storage'
 import {
+  paneMap,
   settingMap,
   simplePanelOpenKey,
   splitMap
@@ -12,7 +13,7 @@ import getInitItem from '../common/init-setting-item'
 import message from '../components/common/message'
 import { getRunTargets, setConfirmedBroadcast } from '../common/production-guard.js'
 import { confirmProduction } from '../components/production-guard/production-confirm'
-import { broadcastState } from '../common/simple-ui.js'
+import { broadcastState, showsFilePane } from '../common/simple-ui.js'
 import isColorDark from '../common/is-color-dark'
 import { defaultTheme, defaultThemeLight } from '../common/theme-defaults'
 
@@ -39,6 +40,14 @@ export default Store => {
     const { store } = window
     store.stopSimpleBroadcast()
     store.splitPaneFocus = null
+    if (uiMode === 'simple') {
+      // files that were open instead of the terminal move to the left panel
+      for (const tab of store.tabs.filter(showsFilePane)) {
+        if (!store.simpleFilesAsked.includes(tab.id)) store.simpleFilesAsked.push(tab.id)
+        if (tab.id === store.activeTabId) store.simplePanelTab = 'files'
+        tab.pane = paneMap.terminal
+      }
+    }
     store.setConfig({ uiMode })
     store.triggerResize()
   }

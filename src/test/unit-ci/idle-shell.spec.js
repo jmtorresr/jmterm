@@ -184,7 +184,7 @@ test('a rejected SSH channel defaults to sh only for startup and never exempts a
   const refused = () => { throw new Error('SSH channel rejected') }
   window.startupProbe = refused
   window.probe = () => { attempts++; return refused() }
-  assert.equal(await detectRemoteShell('test'), 'sh')
+  assert.equal(await detectRemoteShell('test'), '')
   assert.equal(await getIdleShellType('test'), '')
   assert.deepEqual(await Promise.all([getIdleShellType('test'), getIdleShellType('test')]), ['', ''])
   assert.equal(await getIdleShellType('test'), '')
