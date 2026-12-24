@@ -61,7 +61,8 @@ export default Store => {
   async function createBackup () {
     const { store } = window
     const data = await store.collectAllData()
-    const { lastHash } = store.config.cloudBackup
+    const { lastHash, configCopies } = store.config.cloudBackup
+    if (configCopies) data.configCopies = await store.exportConfigCopies()
     const res = await call('create', { data, lastHash })
     const now = Date.now()
     save({ lastCheck: now, lastHash: res.hash, ...(res.unchanged ? {} : { lastTime: now }) })
@@ -90,6 +91,8 @@ export default Store => {
   })
 
   Store.prototype.setCloudBackupEnabled = enabled => save({ enabled })
+
+  Store.prototype.setCloudBackupConfigCopies = configCopies => save({ configCopies })
 
   Store.prototype.createCloudBackup = () => exclusive(createBackup)
 
@@ -121,6 +124,7 @@ export default Store => {
     await call('createLocal', { data: current })
     // A collection the copy does not know about stays as it is.
     const done = await store.importAll({ fileContent: JSON.stringify({ ...current, ...data }) })
+    if (done) await store.importConfigCopies(data.configCopies)
     save({ lastCheck: Date.now() })
     return done
   })

@@ -85,10 +85,13 @@ export default Store => {
   Store.prototype.newBookmarkOfType = function (type, groupId) {
     const { store } = window
     if (groupId) store.currentBookmarkGroupId = groupId
-    store.settingTab = settingMap.bookmarks
-    store.setSettingItem({ ...getInitItem([], settingMap.bookmarks), type })
-    store.openSettingModal()
-    store.settingMobileView = 'content'
+    store.openBookmarkEdit({ ...getInitItem([], settingMap.bookmarks), type })
+  }
+
+  Store.prototype.handleCloseSimpleForm = function () {
+    const { store } = window
+    store.simpleFormOpen = false
+    store.setSettingItem({})
   }
 
   Store.prototype.toggleSimpleSplit = function () {

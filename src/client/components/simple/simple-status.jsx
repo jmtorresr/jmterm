@@ -3,9 +3,10 @@
  */
 
 import { auto } from 'manate/react'
-import { DashboardOutlined } from '@ant-design/icons'
+import { DashboardOutlined, SaveOutlined } from '@ant-design/icons'
 import classnames from 'classnames'
 import { getSessionLabel } from '../../common/session-label.js'
+import { canCopyConfig } from '../../common/config-copies.js'
 import { isProductionTab } from '../../common/production-guard.js'
 
 const e = window.translate
@@ -31,6 +32,14 @@ export default auto(function SimpleStatus ({ store }) {
           onClick={() => store.setConfig({ remoteMonitorBarEnabled: !monitor })}
         >
           <DashboardOutlined /> <span className='simple-label'>{e('simpleMonitor')}</span>
+        </button>
+      )}
+      {canCopyConfig(tab) && (
+        <button
+          type='button' className='simple-btn simple-copies' title={e('copiesTitle')}
+          onClick={() => store.openConfigCopies(tab, tab.id)}
+        >
+          <SaveOutlined /> <span className='simple-label'>{e('copiesTitle')}</span>
         </button>
       )}
     </div>

@@ -26,6 +26,7 @@ import Input from '../common/input-auto-focus'
 import formatSshTunnel, { sshTunnelStatusText } from '../../common/format-ssh-tunnel'
 import { statusMap } from '../../common/constants'
 import createName, { createTitleTag } from '../../common/create-title'
+import { canCopyConfig } from '../../common/config-copies.js'
 import { getSessionLabel } from '../../common/session-label.js'
 import { getOscTitle } from '../../common/osc-title.js'
 import { addClass, removeClass } from '../../common/class'
@@ -257,6 +258,11 @@ class Tab extends Component {
     window.store.openBookmarkEdit(item)
   }
 
+  openConfigCopies = () => {
+    const { tab } = this.props
+    window.store.openConfigCopies(tab, tab.id)
+  }
+
   renderContext = () => {
     const { tabs, tabIndex, tab } = this.props
     const len = tabs.length
@@ -325,6 +331,11 @@ class Tab extends Component {
         key: 'editBookmark',
         icon: <iconsMap.ContainerOutlined />,
         label: e('edit') + ' ' + e('bookmarks')
+      },
+      canCopyConfig(tab) && {
+        key: 'openConfigCopies',
+        icon: <iconsMap.SaveOutlined />,
+        label: e('copiesTitle')
       },
       !window.store.isMobile && {
         key: 'togglePin',

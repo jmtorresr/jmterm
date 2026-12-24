@@ -20,6 +20,7 @@ import sessionExtend from './session'
 import settingExtend from './setting'
 import sidebarExtend from './sidebar'
 import simpleUiExtend from './simple-ui'
+import configCopiesExtend from './config-copies'
 import sysMenuExtend from './system-menu'
 import tabExtend from './tab'
 import layoutExtend from './layout'
@@ -412,6 +413,7 @@ sessionExtend(Store)
 settingExtend(Store)
 sidebarExtend(Store)
 simpleUiExtend(Store)
+configCopiesExtend(Store)
 sysMenuExtend(Store)
 tabExtend(Store)
 layoutExtend(Store)

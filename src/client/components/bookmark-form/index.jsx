@@ -172,7 +172,7 @@ export default class BookmarkIndex2 extends PureComponent {
   render () {
     const { formData } = this.props
     const { id = '' } = formData
-    const { type } = this.props
+    const { type, simple } = this.props
     if (type !== settingMap.bookmarks) return null
     const { ready, bookmarkType } = this.state
     if (!ready) {
@@ -187,19 +187,21 @@ export default class BookmarkIndex2 extends PureComponent {
     return (
       <div className='form-wrap bookmark-form-wrap pd1x'>
         <div className='form-title bf-header'>
-          <div className='bf-heading'>
-            <h2 className='bf-title'>
-              <BookOutlined />
-              <span>
-                {isNew ? e('newBookmark') : `${e('edit')} ${e(settingMap.bookmarks)}`}
-              </span>
-              {this.renderTitle(formData, isNew)}
-            </h2>
-            <div className='bf-heading-actions'>
-              {this.renderAIButton(isNew)}
-              <CopyBookmark getValues={this.getFormValues} />
+          {!simple && (
+            <div className='bf-heading'>
+              <h2 className='bf-title'>
+                <BookOutlined />
+                <span>
+                  {isNew ? e('newBookmark') : `${e('edit')} ${e(settingMap.bookmarks)}`}
+                </span>
+                {this.renderTitle(formData, isNew)}
+              </h2>
+              <div className='bf-heading-actions'>
+                {this.renderAIButton(isNew)}
+                <CopyBookmark getValues={this.getFormValues} />
+              </div>
             </div>
-          </div>
+          )}
           {this.renderTypes(bookmarkType, isNew, keys)}
         </div>
         {this.renderForm()}

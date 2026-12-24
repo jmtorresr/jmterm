@@ -164,3 +164,35 @@ test('secrets stay out of exports, assistants and refused connections', async ()
     expect(seen).not.toContain('fake-token')
   })
 })
+
+test('configuration copies travel only when asked, and restoring loses none', async () => {
+  await withApp(async page => {
+    await addServer(page)
+    await connect(page)
+    const res = await page.evaluate(async () => {
+      const { store } = window
+      const own = { name: 'Marca rara', commands: 'ver todo' }
+      store.saveConfigVendor(own)
+      await store.addConfigCopy('srv-1', { text: 'hostname a', vendor: 'x' })
+      const restoreLast = async () => {
+        const { items } = await store.listCloudBackups()
+        const saved = await store.previewCloudBackup(items.filter(i => !i.local)[0])
+        await store.restoreCloudBackup(saved)
+        return saved.data
+      }
+      const texts = async () => (await store.listConfigCopies('srv-1')).map(c => c.text)
+      await store.createCloudBackup()
+      const without = 'configCopies' in await restoreLast()
+      const kept = await texts()
+      store.setCloudBackupConfigCopies(true)
+      await store.createCloudBackup()
+      const [old] = await store.listConfigCopies('srv-1')
+      await store.delConfigCopy('srv-1', old.id)
+      await store.addConfigCopy('srv-1', { text: 'hostname b', vendor: 'x' })
+      await restoreLast()
+      return { without, kept, texts: await texts(), vendors: store.config.configVendors.map(v => v.name) }
+    })
+    expect(res).toEqual({ without: false, kept: ['hostname a'], texts: ['hostname b', 'hostname a'], vendors: ['Marca rara'] })
+    expect([...github.state.files.values()].join()).not.toContain('hostname')
+  })
+})

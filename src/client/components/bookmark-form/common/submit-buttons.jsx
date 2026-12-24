@@ -20,7 +20,8 @@ export default function SubmitButtons ({
   onSaveAndCreateNew,
   onConnect,
   onTestConnection,
-  testing
+  testing,
+  simple
 }) {
   return (
     <div className='bf-actions'>
@@ -32,12 +33,16 @@ export default function SubmitButtons ({
       >
         {e('testConnection')}
       </Button>
-      <Button icon={<LinkOutlined />} onClick={onConnect}>
-        {e('connect')}
-      </Button>
-      <Button icon={<PlusOutlined />} onClick={onSaveAndCreateNew}>
-        {e('saveAndCreateNew')}
-      </Button>
+      {!simple && (
+        <Button icon={<LinkOutlined />} onClick={onConnect}>
+          {e('connect')}
+        </Button>
+      )}
+      {!simple && (
+        <Button icon={<PlusOutlined />} onClick={onSaveAndCreateNew}>
+          {e('saveAndCreateNew')}
+        </Button>
+      )}
       <Button icon={<SaveOutlined />} onClick={onSave}>
         {e('save')}
       </Button>

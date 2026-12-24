@@ -9,6 +9,7 @@ import { Dropdown } from 'antd'
 import TreeList from '../tree-list/tree-list'
 import Modal from '../common/modal'
 import { refsStatic } from '../common/ref'
+import { canCopyConfig } from '../../common/config-copies.js'
 import { defaultBookmarkGroupId, settingMap } from '../../common/constants'
 
 const e = window.translate
@@ -35,6 +36,13 @@ export default auto(function SimpleServers ({ store }) {
     })
     return () => refsStatic.remove('simple-servers')
   }, [])
+
+  // with a session of that server open, a new copy can be taken too
+  function openCopies (item) {
+    const open = store.tabs.filter(t => t.srcId === item.id && t.status === 'success')
+    const tab = open.find(t => t.id === store.activeTabId) || open[0]
+    store.openConfigCopies(tab || item, tab?.id)
+  }
 
   function remove (item, isGroup) {
     const mod = Modal.confirm({
@@ -94,6 +102,7 @@ export default auto(function SimpleServers ({ store }) {
       { key: 'edit', label: e('edit'), onClick: act('editItem', item, false) },
       { key: 'duplicate', label: e('duplicate'), onClick: act('duplicateItem', item) },
       { key: 'move', label: e('simpleMove'), onClick: act('openMoveModal', item, false) },
+      ...(canCopyConfig(item) ? [{ key: 'copies', label: e('copiesTitle'), onClick: () => openCopies(item) }] : []),
       divider,
       { key: 'del', danger: true, label: e('del'), onClick: () => remove(item, false) }
     ]

@@ -35,6 +35,11 @@ export default Store => {
 
   Store.prototype.openBookmarkEdit = function (item) {
     const { store } = window
+    if (store.isSimpleUi && !store.isMobile && !store.isSecondInstance) {
+      store.setSettingItem(item)
+      store.simpleFormOpen = true
+      return
+    }
     store.storeAssign({
       settingTab: settingMap.bookmarks
     })

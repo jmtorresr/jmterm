@@ -179,6 +179,7 @@ function renderCustomItem (item, form, ctxProps) {
           bookmarkGroups={ctxProps.bookmarkGroups || []}
           form={ctxProps.form}
           name={item.name}
+          simple={ctxProps.simple}
           formData={ctxProps.formData}
         />
       )

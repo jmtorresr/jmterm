@@ -17,6 +17,7 @@ export default function BookmarkCategorySelect ({
   formItemLayout = defaultFormItemLayout,
   name = 'category',
   onChange,
+  simple,
   formData = {} // Add formData prop to access bookmark ID
 }) {
   const tree = formatBookmarkGroups(bookmarkGroups)
@@ -70,7 +71,7 @@ export default function BookmarkCategorySelect ({
   return (
     <FormItem
       {...formItemLayout}
-      label={e('bookmarkCategory')}
+      label={e(simple ? 'simpleFolder' : 'bookmarkCategory')}
       name={name}
     >
       <TreeSelect

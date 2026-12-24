@@ -296,6 +296,10 @@ export default () => {
     // name of the installed password manager widget, '' without one (the
     // bookmark form shows "Ignore password manager" with one)
     credentialProviderName: '',
+    // configuration copies on screen: { key, tabId, title }
+    configCopiesOf: null,
+    // the small server form of the Simple interface
+    simpleFormOpen: false,
     // move item
     openMoveModal: false,
     moveItem: null,

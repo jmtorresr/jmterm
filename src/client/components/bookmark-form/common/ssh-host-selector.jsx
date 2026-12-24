@@ -31,23 +31,29 @@ export default function SshHostSelector ({ ips = [], useIp, form, onBlur, onPast
       {...formItemLayout}
       label={e('host')}
       hasFeedback
-      rules={[{
-        max: 520, message: '520 chars max'
-      }, {
-        required: true, message: 'host required'
-      }]}
-      normalize={props.trim}
+      required
     >
       {
         ips.length
           ? renderIps()
           : (
             <div className='dns-section'>
-              hostname or ip
+              {e('hostOrIp')}
             </div>
             )
       }
-      <FormItem noStyle name='host'>
+      {/* the rules go with the name: on the outer item they never ran, and a
+          server without address could be saved */}
+      <FormItem
+        noStyle
+        name='host'
+        normalize={props.trim}
+        rules={[{
+          max: 520, message: '520 chars max'
+        }, {
+          required: true, whitespace: true, message: e('hostRequired')
+        }]}
+      >
         <InputAutoFocus
           skipOnMobile
           name='host'

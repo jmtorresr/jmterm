@@ -98,6 +98,7 @@ export default {
   showAddressInTab: false,
   uiMode: 'classic',
   simpleOpenFiles: false,
+  configVendors: [],
   simpleFollowTerminal: false,
   simpleShowTools: false,
   unseenTabOutput: 'temporary',

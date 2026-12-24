@@ -31,6 +31,8 @@ Los instaladores no están firmados, así que el sistema avisa la primera vez:
 - **Buscador rápido** (`Ctrl+Shift+K`): encuentra un equipo por nombre, IP, usuario o carpeta.
 - **Equipos de producción:** se marcan en rojo y piden confirmación antes de enviar un comando a varias terminales.
 - **Interfaz Simple, opcional:** una barra, un panel con equipos y archivos, y la terminal. Se elige en Ajustes.
+- **Copias de configuración** de switches, routers y firewalls, con fecha y comparación. Trae las marcas más conocidas y puedes añadir las tuyas.
+- **Selección de varios equipos** con Ctrl y Mayús.
 - **Copias cifradas en GitHub:** una al día en tu repositorio privado, con historial y restauración.
 - **Interfaz más clara:** barra lateral con textos, y nombre y dirección separados en la lista de equipos.
 

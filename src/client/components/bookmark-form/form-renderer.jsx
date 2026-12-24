@@ -3,7 +3,8 @@
  */
 import { sshFormValues, syncSavedSshIdentity } from '../../common/ssh-auth-fields.js'
 import { useEffect, useState, useRef } from 'react'
-import { Form, Tabs } from 'antd'
+import { Button, Form, Tabs } from 'antd'
+import { DownOutlined, RightOutlined } from '@ant-design/icons'
 import message from '../common/message'
 import { renderFormItem } from './common/fields'
 import SubmitButtons from './common/submit-buttons'
@@ -23,12 +24,17 @@ import newTerm from '../../common/new-terminal'
 import { isValidIP } from '../../common/is-ip'
 import { action as manateAction } from 'manate'
 
+import { splitFields } from './simple-fields.js'
+
+const e = window.translate
+
 export default function FormRenderer ({ config, props, onForm }) {
   const initialValues = config.initValues(props)
   const [form] = Form.useForm()
   const [ips, setIps] = useState([])
   const [authType, setAuthType] = useState(initialValues.authType || authTypeMap.password)
   const [testing, setTesting] = useState(false)
+  const [showMore, setShowMore] = useState(false)
   const action = useRef('submit')
 
   // hand the form instance up so the header can read the current values
@@ -179,6 +185,7 @@ export default function FormRenderer ({ config, props, onForm }) {
     if (evt && evt !== 'connect') {
       if (config.key === 'ssh') syncSavedSshIdentity(form, obj)
       submit(evt, obj)
+      if (evt === 'save') props.onSaved?.()
     }
     if (evt !== 'save' && evt !== 'saveAndCreateNew') {
       window.store.currentLayoutBatch = window.openTabBatch || 0
@@ -316,30 +323,60 @@ export default function FormRenderer ({ config, props, onForm }) {
     <div className='bf-card'>{renderFields(tab.fields)}</div>
   )
 
+  const renderTabs = list => (
+    <Tabs
+      className='bf-tabs'
+      items={list.map(tab => ({
+        key: tab.key,
+        label: tab.label,
+        forceRender: true,
+        children: renderTabBody(tab)
+      }))}
+      animated={false}
+      tabBarGutter={0}
+    />
+  )
+
+  // The usual fields, and everything else one click away. Hidden fields stay
+  // mounted so their values are saved too.
+  const renderSimple = () => {
+    const { basic, more } = splitFields(tabs)
+    return (
+      <>
+        {renderTabBody({ fields: basic })}
+        <Button
+          type='link' className='bf-more' aria-expanded={showMore}
+          icon={showMore ? <DownOutlined /> : <RightOutlined />}
+          onClick={() => setShowMore(!showMore)}
+        >
+          {e(showMore ? 'simpleLessOptions' : 'simpleMoreOptions')}
+        </Button>
+        <div className={showMore ? '' : 'hide'}>{renderTabs(more)}</div>
+      </>
+    )
+  }
+
+  // an error on a field nobody sees would look like a dead button
+  const handleFailed = ({ errorFields }) => {
+    const { basic } = splitFields(tabs)
+    const names = basic.map(f => f.name)
+    if (errorFields.some(f => !names.includes(f.name[0]))) setShowMore(true)
+  }
+
   let content = null
-  if (tabs.length <= 1) {
+  if (props.simple) {
+    content = renderSimple()
+  } else if (tabs.length <= 1) {
     content = renderTabBody(tabs.length === 1 ? tabs[0] : { fields: config.fields })
   } else {
-    const items = tabs.map(tab => ({
-      key: tab.key,
-      label: tab.label,
-      forceRender: true,
-      children: renderTabBody(tab)
-    }))
-    content = (
-      <Tabs
-        className='bf-tabs'
-        items={items}
-        animated={false}
-        tabBarGutter={0}
-      />
-    )
+    content = renderTabs(tabs)
   }
   const formName = `${config.key}-form`
   return (
     <Form
       form={form}
       onFinish={handleFinish}
+      onFinishFailed={props.simple ? handleFailed : undefined}
       initialValues={initialValues}
       name={formName}
     >
@@ -350,6 +387,7 @@ export default function FormRenderer ({ config, props, onForm }) {
         onConnect={connect}
         onTestConnection={testConnection}
         testing={testing}
+        simple={props.simple}
       />
     </Form>
   )

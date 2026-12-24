@@ -8,7 +8,7 @@ const fs = require('fs')
 const Datastore = require('@electerm/nedb')
 
 // Tables whose stored data values should be encrypted at rest
-const ENC_TABLES = new Set(['bookmarks', 'profiles', 'data', 'history', 'terminalCommandHistory', 'aiChatHistory', 'aiConfigs'])
+const ENC_TABLES = new Set(['bookmarks', 'profiles', 'data', 'history', 'terminalCommandHistory', 'aiChatHistory', 'aiConfigs', 'configCopies'])
 
 // Within the 'data' table, only this specific record is encrypted
 const DATA_ENC_ID = 'userConfig'
@@ -67,7 +67,8 @@ function createDb (appPath, defaultUserName, { enc, dec } = {}) {
     'terminalCommandHistory',
     'aiChatHistory',
     'aiConfigs',
-    'autoRunWidgets'
+    'autoRunWidgets',
+    'configCopies'
   ]
 
   tables.forEach(table => {
