@@ -1,14 +1,18 @@
-Corrige el aviso de versión nueva: fallaba con «Can not get version info» cuando la red había agotado las consultas que GitHub permite por hora. Ahora no depende de ese límite, tampoco al descargar.
+La interfaz Simple se parece más a MobaXterm, y el modo oscuro es de verdad oscuro.
 
-## Novedades de la 6.12
+## Novedades de la 6.13
 
-- **Seleccionar varios equipos** con Ctrl, Mayús o Ctrl + A, para conectarlos, moverlos, arrastrarlos o borrarlos juntos. Funciona en las dos interfaces.
-- **Copias de configuración** de switches, routers y firewalls, con fecha, y comparación de los cambios entre dos copias. Está en la barra de abajo de la interfaz Simple, en el clic derecho de cada equipo y en el de cada pestaña.
-  - Trae 20 tipos de equipo conocidos: Cisco, Huawei, Extreme, Aruba, HPE, Juniper, MikroTik, Fortinet y más. Puedes **añadir tus propias marcas**.
-  - Siempre muestra los comandos antes de escribirlos. Si el equipo los rechaza o se corta a medias, no guarda nada.
-  - Se guardan cifradas en este PC. Incluirlas en la copia de GitHub es opcional.
-- **Nueva sesión** más sencilla en la interfaz Simple: lo habitual a la vista y el resto en «Más opciones».
-- Ya no se puede guardar un equipo SSH sin IP ni nombre.
+- **Dos fondos oscuros:** el oscuro de siempre es ahora mucho más oscuro, y hay otro **negro puro**. Se eligen en el menú de la rueda → Fondo. También valen para la interfaz Clásica.
+
+En la interfaz Simple:
+
+- **Colores en la terminal:** lo que está activo en verde, lo caído en rojo, lo desactivado en amarillo, y las IP, MAC y puertos con su propio color. Se apaga en el menú de la rueda. No toca lo que el equipo ya envía en color.
+- **Pantalla de inicio** con buscador, favoritos y últimos equipos, en vez de abrir una terminal. Si prefieres la terminal, hay una casilla para volver a ella.
+- **Iconos por tipo de equipo** (switch, router, firewall, servidor, Windows…), también en las pestañas. Se deducen del nombre o la marca y se cambian con clic derecho → Tipo de equipo.
+- **Color por carpeta**, visible en la lista, en Inicio y en la pestaña.
+- **Pestaña Comandos:** los tuyos y los habituales de cada marca, que solo consultan. Un clic los ejecuta.
+- **Barra grande** opcional, con el texto bajo cada icono.
+- Los datos de CPU, memoria y disco ya no se piden a switches, routers ni firewalls.
 
 | Sistema | Archivo |
 |---|---|

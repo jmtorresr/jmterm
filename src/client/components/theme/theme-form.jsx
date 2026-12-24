@@ -17,7 +17,7 @@ import {
   validateThemeText,
   themeFromText
 } from '../../common/terminal-theme'
-import { defaultThemeId, defaultThemeLightId } from '../../common/theme-defaults'
+import { defaultThemeBlackId, defaultThemeId, defaultThemeLightId } from '../../common/theme-defaults'
 import generate from '../../common/uid'
 import { applyOnlineTheme, themeSite } from '../../common/online-themes'
 import { isAIDisabled } from '../../common/ai-feature'
@@ -164,7 +164,7 @@ export default function ThemeForm (props) {
     themeText: convertThemeToText(props.formData)
   }
   const siteUrl = props.formData.onlineId ? themeSite + '/theme/' + props.formData.onlineId : themeSite
-  const isDefaultTheme = id === defaultThemeId || id === defaultThemeLightId
+  const isDefaultTheme = [defaultThemeId, defaultThemeLightId, defaultThemeBlackId].includes(id)
   const disabled = readonly || isDefaultTheme
   // The gallery may refresh a palette without changing the theme ID.
   const colors = convertTheme(disabled ? initialValues.themeText : txt)

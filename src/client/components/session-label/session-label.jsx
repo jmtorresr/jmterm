@@ -9,6 +9,7 @@ import {
   GlobalOutlined,
   UsbOutlined
 } from '@ant-design/icons'
+import DeviceIcon from '../common/device-icon'
 import ItemIcon from '../common/item-icon'
 import highlight from '../common/highlight'
 import { getSessionLabel } from '../../common/session-label.js'
@@ -30,6 +31,9 @@ export default function SessionLabel ({ item, keyword, hideIP }) {
   const { name, address } = getSessionLabel(item, hideIP)
   const TypeIcon = typeIcons[item.type] || CodeOutlined
   const style = item.color ? { color: item.color } : undefined
+  const typeIcon = window.store.isSimpleUi
+    ? <DeviceIcon item={item} color={item.color} />
+    : <TypeIcon style={style} />
   return (
     <>
       <span className='session-label-icon'>
@@ -37,7 +41,7 @@ export default function SessionLabel ({ item, keyword, hideIP }) {
           icon={item.icon}
           color={item.color}
           size={14}
-          fallback={<TypeIcon style={style} />}
+          fallback={typeIcon}
         />
       </span>
       <span className='session-label-name elli'>

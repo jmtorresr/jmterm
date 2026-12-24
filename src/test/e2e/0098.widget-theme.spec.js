@@ -61,7 +61,7 @@ test('terminal background widget follows theme changes and restores the current 
     })
     const expected = {
       css: 'rgb(18, 52, 86)',
-      main: '#121214',
+      main: '#0b0d10',
       visible: '#123456',
       renderer: 'rgba(0,0,0,0)',
       webgl: '#123456'
@@ -74,7 +74,7 @@ test('terminal background widget follows theme changes and restores the current 
       ref.openNormalBuffer()
     })
     const overlay = page.locator('.terminal-normal-buffer')
-    await expect(overlay).toHaveCSS('background-color', 'rgb(18, 18, 20)')
+    await expect(overlay).toHaveCSS('background-color', 'rgb(11, 13, 16)')
     await expect(overlay).toHaveCSS('color', 'rgb(221, 221, 221)')
     await overlay.locator('.terminal-normal-buffer-close').click()
     // Existing CSS widgets can customize --main locally on a terminal.
@@ -109,11 +109,11 @@ test('terminal background widget follows theme changes and restores the current 
     })
     await page.evaluate(() => window.store.setTheme('default'))
     await expect.poll(read).toEqual({
-      css: 'rgb(18, 18, 20)',
-      main: '#121214',
-      visible: '#121214',
-      renderer: gpu ? '#121214' : 'rgba(0,0,0,0)',
-      webgl: '#121214'
+      css: 'rgb(11, 13, 16)',
+      main: '#0b0d10',
+      visible: '#0b0d10',
+      renderer: gpu ? '#0b0d10' : 'rgba(0,0,0,0)',
+      webgl: '#0b0d10'
     })
   } finally {
     await app.close()

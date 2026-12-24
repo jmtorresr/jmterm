@@ -3,7 +3,7 @@ const assert = require('node:assert/strict')
 
 const { getTitleBarOptions, getOverlayColors } = require('../../app/lib/title-bar')
 const { getStartupTheme, opaqueHex } = require('../../app/lib/startup-theme')
-const dark = { main: '#121214', 'main-dark': '#000000', text: '#dddddd' }
+const dark = { main: '#0b0d10', 'main-dark': '#050608', text: '#e0e4e7' }
 
 const platforms = [true, false]
 const modes = [true, false]
@@ -17,8 +17,8 @@ describe('title bar window options', () => {
       transparent: false,
       titleBarStyle: 'hidden',
       titleBarOverlay: {
-        color: '#000000',
-        symbolColor: '#dddddd',
+        color: dark['main-dark'],
+        symbolColor: dark.text,
         height: 36
       }
     }

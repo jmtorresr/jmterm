@@ -11,9 +11,12 @@ import {
   BulbOutlined,
   CloudSyncOutlined,
   CodeOutlined,
+  ColumnHeightOutlined,
   DesktopOutlined,
   DownOutlined,
+  HighlightOutlined,
   HistoryOutlined,
+  HomeOutlined,
   InfoCircleOutlined,
   LayoutOutlined,
   MenuFoldOutlined,
@@ -32,9 +35,7 @@ import WindowControl from '../tabs/window-control'
 import AppDrag from '../tabs/app-drag'
 import TransferList from '../sidebar/transfer-list'
 import createName from '../../common/create-title'
-import isColorDark from '../../common/is-color-dark'
 import { getWindowControlsOverlayWidth, isMac } from '../../common/constants'
-import { simpleBarHeight } from '../../common/simple-ui.js'
 import { refsStatic } from '../common/ref'
 import { getShortcutValue, shortcutDefinitions } from '../shortcuts/shortcut-utils.js'
 
@@ -78,7 +79,6 @@ export default auto(function SimpleBar ({ store }) {
 
   function menuItems () {
     const history = config.disableConnectionHistory ? [] : store.history.slice(0, recentCount)
-    const dark = isColorDark(store.getUiThemeConfig().main)
     return [
       { key: 'settings', label: e('settings'), icon: <SettingOutlined />, onClick: store.openSetting },
       { key: 'themes', label: e('uiThemes'), icon: <BgColorsOutlined />, onClick: store.openTerminalThemes },
@@ -102,10 +102,27 @@ export default auto(function SimpleBar ({ store }) {
         onClick: () => store.setConfig({ simpleShowTools: !config.simpleShowTools })
       },
       {
-        key: 'dark-light',
-        label: e(dark ? 'simpleLight' : 'simpleDark'),
+        key: 'background',
+        label: e('simpleBackground'),
         icon: <BulbOutlined />,
-        onClick: store.toggleDarkLight
+        children: store.getSimpleThemes().map(({ id, name }) => ({
+          key: 'background-' + id,
+          label: name,
+          className: config.theme === id ? 'simple-chosen' : '',
+          onClick: () => store.setTheme(id)
+        }))
+      },
+      {
+        key: 'colors',
+        label: e(config.simpleOutputColors === false ? 'simpleColorsOn' : 'simpleColorsOff'),
+        icon: <HighlightOutlined />,
+        onClick: () => store.setConfig({ simpleOutputColors: store.config.simpleOutputColors === false })
+      },
+      {
+        key: 'big-bar',
+        label: e(config.simpleBigBar ? 'simpleSmallBar' : 'simpleBigBar'),
+        icon: <ColumnHeightOutlined />,
+        onClick: () => { store.setConfig({ simpleBigBar: !store.config.simpleBigBar }); store.triggerResize() }
       },
       {
         key: 'classic',
@@ -149,7 +166,7 @@ export default auto(function SimpleBar ({ store }) {
   )
   const split = layout !== 'c1'
   const panelTitle = e(simplePanelOpen ? 'simpleHidePanel' : 'simpleShowPanel')
-  const style = { height: simpleBarHeight }
+  const style = { height: store.topBarHeight }
   if (store.isWindowControlsOverlay) {
     style.paddingRight = getWindowControlsOverlayWidth()
   }
@@ -157,13 +174,20 @@ export default auto(function SimpleBar ({ store }) {
     style.paddingLeft = window.et.isWebApp ? 42 : 78
   }
   const bar = (
-    <div className='simple-bar' style={style}>
+    <div className={classnames('simple-bar', { big: config.simpleBigBar })} style={style}>
       <button
         type='button' className='simple-btn simple-panel-toggle'
         title={panelTitle} aria-label={panelTitle} aria-expanded={simplePanelOpen}
         onClick={() => store.setSimplePanelOpen(!simplePanelOpen)}
       >
         {simplePanelOpen ? <MenuFoldOutlined /> : <MenuUnfoldOutlined />}
+      </button>
+      <button
+        type='button' className='simple-btn simple-home-button' aria-pressed={store.simpleHome}
+        title={e('simpleHome')} aria-label={e('simpleHome')}
+        onClick={() => store.setSimpleHome(!store.simpleHome)}
+      >
+        <HomeOutlined /> <span className='simple-label'>{e('simpleHome')}</span>
       </button>
       <Dropdown menu={{ items: newItems() }} trigger={['click']}>
         <button type='button' className='simple-btn simple-new' aria-label={e('simpleNewSession')}>
@@ -201,7 +225,7 @@ export default auto(function SimpleBar ({ store }) {
       </button>
       <Dropdown menu={{ items: menuItems() }} trigger={['click']} placement='bottomRight'>
         <button type='button' className='simple-btn simple-menu' title={e('menu')} aria-label={e('menu')}>
-          <SettingOutlined />
+          <SettingOutlined /> <span className='simple-label'>{e('simpleMenu')}</span>
         </button>
       </Dropdown>
       <WindowControl store={store} />

@@ -298,6 +298,8 @@ export default () => {
     credentialProviderName: '',
     // configuration copies on screen: { key, tabId, title }
     configCopiesOf: null,
+    // the start page of the Simple interface, over the open sessions
+    simpleHome: false,
     // the small server form of the Simple interface
     simpleFormOpen: false,
     // move item

@@ -247,7 +247,9 @@ export default (Store) => {
       for (const s of arr) {
         store.onSelectBookmark(s)
       }
-      if (!arr.length && initDefaultTabOnStart) {
+      // the Simple interface starts on its own page, unless asked otherwise
+      const startPage = store.isSimpleUi && !store.config.simpleStartTerminal && !window.initFolder
+      if (!arr.length && initDefaultTabOnStart && !startPage) {
         store.initFirstTab()
       }
     }

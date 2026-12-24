@@ -174,6 +174,8 @@ test('configuration copies travel only when asked, and restoring loses none', as
       const own = { name: 'Marca rara', commands: 'ver todo' }
       store.saveConfigVendor(own)
       await store.addConfigCopy('srv-1', { text: 'hostname a', vendor: 'x' })
+      // the name of a copy has its second: two in the same one have no order
+      const nextSecond = () => new Promise(resolve => setTimeout(resolve, 1100))
       const restoreLast = async () => {
         const { items } = await store.listCloudBackups()
         const saved = await store.previewCloudBackup(items.filter(i => !i.local)[0])
@@ -181,10 +183,12 @@ test('configuration copies travel only when asked, and restoring loses none', as
         return saved.data
       }
       const texts = async () => (await store.listConfigCopies('srv-1')).map(c => c.text)
+      await nextSecond()
       await store.createCloudBackup()
       const without = 'configCopies' in await restoreLast()
       const kept = await texts()
       store.setCloudBackupConfigCopies(true)
+      await nextSecond()
       await store.createCloudBackup()
       const [old] = await store.listConfigCopies('srv-1')
       await store.delConfigCopy('srv-1', old.id)

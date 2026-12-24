@@ -2,7 +2,7 @@
  * constants
  */
 import { isMacJs } from './platform.js'
-import { defaultThemeId, defaultThemeLightId } from './theme-defaults.js'
+import { defaultThemeBlackId, defaultThemeId, defaultThemeLightId } from './theme-defaults.js'
 import logoPath1Ref from '../brand/jmterm-round-128x128.png'
 import logoPath2Ref from '../brand/jmterm.png'
 import logoPath3Ref from '../brand/jmterm-watermark.png'
@@ -269,7 +269,7 @@ export const settingShortcutsId = 'setting-shortcuts'
 export const settingCommonId = 'setting-common'
 export const settingPasswordsId = 'setting-passwords'
 // Built in items the user is not allowed to delete: the two settings tabs,
-// the default bookmark group and the two built in terminal themes.
+// the default bookmark group and the three built in terminal themes.
 // Keep this an explicit id list. A prefix test like `id.startsWith('default')`
 // would also cover user facing seeds (default quick commands, default local
 // terminal bookmarks) that the user must be able to remove.
@@ -278,7 +278,8 @@ export const undeletableIds = new Set([
   settingCommonId,
   defaultBookmarkGroupId,
   defaultThemeId,
-  defaultThemeLightId
+  defaultThemeLightId,
+  defaultThemeBlackId
 ])
 // settings that only apply to the desktop (electron) app,
 // hidden when window.et.isWebApp is true

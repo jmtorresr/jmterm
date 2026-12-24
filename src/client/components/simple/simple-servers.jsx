@@ -9,6 +9,8 @@ import { Dropdown } from 'antd'
 import TreeList from '../tree-list/tree-list'
 import Modal from '../common/modal'
 import { refsStatic } from '../common/ref'
+import DeviceIcon from '../common/device-icon'
+import { deviceKind, deviceKinds } from '../../common/device-kind.js'
 import { canCopyConfig } from '../../common/config-copies.js'
 import { defaultBookmarkGroupId, settingMap } from '../../common/constants'
 
@@ -102,6 +104,22 @@ export default auto(function SimpleServers ({ store }) {
       { key: 'edit', label: e('edit'), onClick: act('editItem', item, false) },
       { key: 'duplicate', label: e('duplicate'), onClick: act('duplicateItem', item) },
       { key: 'move', label: e('simpleMove'), onClick: act('openMoveModal', item, false) },
+      {
+        key: 'favorite',
+        label: e(item.favorite ? 'simpleUnfavorite' : 'simpleFavorite'),
+        onClick: () => store.toggleFavorite(item.id)
+      },
+      {
+        key: 'kind',
+        label: e('simpleKind'),
+        children: ['', ...deviceKinds].map(kind => ({
+          key: 'kind-' + kind,
+          className: (item.deviceKind || '') === kind ? 'simple-chosen' : '',
+          icon: <DeviceIcon kind={kind || deviceKind({ ...item, deviceKind: '' })} />,
+          label: e('kind_' + (kind || 'auto')),
+          onClick: () => store.setDeviceKind(item.id, kind)
+        }))
+      },
       ...(canCopyConfig(item) ? [{ key: 'copies', label: e('copiesTitle'), onClick: () => openCopies(item) }] : []),
       divider,
       { key: 'del', danger: true, label: e('del'), onClick: () => remove(item, false) }

@@ -8,6 +8,7 @@ import {
   treeGroupPaddingPx,
   treeIndentPx
 } from './tree-list-layout'
+import { deviceKind } from '../../common/device-kind.js'
 import createName from '../../common/create-title'
 
 const e = window.translate
@@ -71,6 +72,7 @@ function TreeListRow (props) {
     itemLabel: isGroup ? (item?.title || '') : createName(item),
     itemColor: item?.color,
     itemIcon: item?.icon,
+    itemKind: isGroup ? '' : deviceKind(item),
     itemDescription: item?.description,
     itemLevel: item?.level,
     itemPath,
@@ -103,7 +105,7 @@ function TreeListRow (props) {
     return (
       <div
         className={rowClass}
-        style={{ paddingLeft: treeIndentPx(depth) }}
+        style={{ paddingLeft: treeIndentPx(depth), '--folder': row.color || 'transparent' }}
       >
         <TreeListItem {...itemProps} />
         <TreeItemOp

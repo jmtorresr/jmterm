@@ -7,6 +7,7 @@
 
 // 44px: the native caption buttons are drawn over it on Windows
 export const simpleBarHeight = 44
+export const simpleBigBarHeight = 62
 export const simpleTabsHeight = 40
 export const simpleFollowHeight = 36
 

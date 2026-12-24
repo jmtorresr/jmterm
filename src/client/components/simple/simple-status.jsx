@@ -7,6 +7,7 @@ import { DashboardOutlined, SaveOutlined } from '@ant-design/icons'
 import classnames from 'classnames'
 import { getSessionLabel } from '../../common/session-label.js'
 import { canCopyConfig } from '../../common/config-copies.js'
+import { isNetworkDevice } from '../../common/device-kind.js'
 import { isProductionTab } from '../../common/production-guard.js'
 
 const e = window.translate
@@ -18,7 +19,8 @@ export default auto(function SimpleStatus ({ store }) {
   }
   const { name, address } = getSessionLabel(tab, store.config.hideIP)
   const monitor = !!store.config.remoteMonitorBarEnabled
-  const canMonitor = tab.host && (!tab.type || tab.type === 'ssh')
+  const canMonitor = tab.host && (!tab.type || tab.type === 'ssh') &&
+    !isNetworkDevice(store.bookmarksMap.get(tab.srcId) || tab)
   return (
     <div className='simple-status'>
       <i className={classnames('simple-dot', tab.status)} />

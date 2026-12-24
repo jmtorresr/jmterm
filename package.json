@@ -1,6 +1,6 @@
 {
   "name": "jmterm",
-  "version": "6.12.1",
+  "version": "6.13.0",
   "description": "Terminal, SSH and SFTP client. Unofficial modified version of electerm.",
   "main": "app.js",
   "scripts": {

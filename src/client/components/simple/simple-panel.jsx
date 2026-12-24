@@ -7,6 +7,7 @@ import { auto } from 'manate/react'
 import { Button, Checkbox } from 'antd'
 import { PanelDragHandle } from '../common/drag-handle'
 import SimpleServers from './simple-servers'
+import SimpleCommands from './simple-commands'
 import filesHost from './files-host'
 import { filesWanted, hasPanelFiles, opensFiles } from '../../common/simple-ui.js'
 
@@ -58,8 +59,10 @@ export default auto(function SimplePanel ({ store }) {
       <div className='simple-tabs' role='tablist'>
         {renderTab('servers', 'simpleServers')}
         {renderTab('files', 'simpleFiles')}
+        {renderTab('commands', 'simpleCommands')}
       </div>
-      {!showFiles && <SimpleServers store={store} />}
+      {simplePanelTab === 'servers' && <SimpleServers store={store} />}
+      {simplePanelTab === 'commands' && <SimpleCommands store={store} />}
       <div className='simple-files' ref={files} hidden={!showFiles || !wanted} />
       {showFiles && wanted && (
         <div className='simple-follow'>

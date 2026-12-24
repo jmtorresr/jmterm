@@ -163,7 +163,8 @@ export class KeywordHighlighterAddon {
         try {
           patterns.push({
             regex: new RegExp(keyword, 'gi'),
-            colorCode: this.getColorCode(color)
+            colorCode: this.getColorCode(color),
+            plainOnly: obj.plainOnly
           })
         } catch (e) {
           console.error('Invalid keyword regex:', keyword, e)
@@ -243,8 +244,11 @@ export class KeywordHighlighterAddon {
     if (!content || (this.trailingMatch && /^[\ufeff\u00ad\x7f]+$/.test(content))) return content
     this.trailingMatch = ''
     if (!format || this.exhausted) return content
+    // Full screen programs, and text the program coloured itself
+    const styled = this.buffer || this.color !== defaultColor
     const matches = []
-    for (const { regex, colorCode } of this.compiledPatterns) {
+    for (const { regex, colorCode, plainOnly } of this.compiledPatterns) {
+      if (plainOnly && styled) continue
       regex.lastIndex = 0
       while (true) {
         if (performance.now() >= this.deadline) {

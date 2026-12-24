@@ -28,6 +28,7 @@ function areEqual (prevProps, nextProps) {
     prevProps.itemLevel === nextProps.itemLevel &&
     prevProps.itemColor === nextProps.itemColor &&
     prevProps.itemIcon === nextProps.itemIcon &&
+    prevProps.itemKind === nextProps.itemKind &&
     prevProps.itemDescription === nextProps.itemDescription &&
     prevProps.itemLabel === nextProps.itemLabel &&
     prevProps.itemPath === nextProps.itemPath &&

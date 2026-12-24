@@ -17,18 +17,18 @@ function parsor (themeTxt) {
 
 const defaultThemeDark = () => {
   return parsor(`
-main-dark=#000
-main-light=#2E3338
-text=#ddd
+main-dark=#050608
+main-light=#23282e
+text=#e0e4e7
 text-light=#fff
-text-dark=#888
+text-dark=#8f99a1
 text-disabled=#777
 primary=#08c
 info=#FFD166
 success=#06D6A0
 error=#EF476F
 warn=#E55934
-main=#121214
+main=#0b0d10
   `)
 }
 const defaultThemeLightFunc = () => {
@@ -75,34 +75,36 @@ brightWhite=#d2c7a9
   )
 }
 
+// background is the main color of the interface, see resolve-theme.js
 const defaultThemeDarkTerminal = () => {
   return {
-    foreground: '#bbbbbb',
-    background: '#20111b',
-    cursor: '#b5bd68',
-    cursorAccent: '#1d1f21',
-    selectionBackground: 'rgba(200, 200, 200, 0.6)',
-    black: '#575757',
-    red: '#FF2C6D',
-    green: '#19f9d8',
-    yellow: '#FFB86C',
-    blue: '#45A9F9',
-    magenta: '#FF75B5',
-    cyan: '#B084EB',
-    white: '#CDCDCD',
-    brightBlack: '#757575',
-    brightRed: '#FF2C6D',
-    brightGreen: '#19f9d8',
-    brightYellow: '#FFCC95',
-    brightBlue: '#6FC1FF',
-    brightMagenta: '#FF9AC1',
-    brightCyan: '#BCAAFE',
-    brightWhite: '#E6E6E6'
+    foreground: '#cccccc',
+    background: '#0b0d10',
+    cursor: '#b4b4c0',
+    cursorAccent: '#0b0d10',
+    selectionBackground: 'rgba(200, 200, 200, 0.45)',
+    black: '#2b3036',
+    red: '#ff6060',
+    green: '#1fc47d',
+    yellow: '#dedc12',
+    blue: '#1bbae9',
+    magenta: '#ff7dff',
+    cyan: '#8eddf4',
+    white: '#cccccc',
+    brightBlack: '#808890',
+    brightRed: '#ff8a8a',
+    brightGreen: '#5df0a8',
+    brightYellow: '#f5f36b',
+    brightBlue: '#6fd3f5',
+    brightMagenta: '#ffa8ff',
+    brightCyan: '#baeefc',
+    brightWhite: '#ffffff'
   }
 }
 
 export const defaultThemeId = 'default'
 export const defaultThemeLightId = 'defaultLight'
+export const defaultThemeBlackId = 'defaultBlack'
 
 export function defaultTheme () {
   return {
@@ -119,5 +121,15 @@ export function defaultThemeLight () {
     name: 'default light',
     themeConfig: defaultThemeLightTerminal(),
     uiThemeConfig: defaultThemeLightFunc()
+  }
+}
+
+export function defaultThemeBlack () {
+  const { themeConfig, uiThemeConfig } = defaultTheme()
+  return {
+    id: defaultThemeBlackId,
+    name: 'default black',
+    themeConfig: { ...themeConfig, background: '#000000', cursorAccent: '#000000' },
+    uiThemeConfig: { ...uiThemeConfig, main: '#000000', 'main-dark': '#000000' }
   }
 }

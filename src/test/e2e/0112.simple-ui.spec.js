@@ -129,7 +129,7 @@ test('the interface is chosen in the settings, and Classic is the default', asyn
     await page.evaluate(() => window.store.hideSettingModal())
     await expect(page.locator('.simple-bar')).toBeVisible()
     await expect(page.locator('.sidebar-bar')).toHaveCount(0)
-    await expect(page.locator('.simple-tab')).toHaveText(['Equipos', 'Archivos'])
+    await expect(page.locator('.simple-tab')).toHaveText(['Equipos', 'Archivos', 'Comandos'])
     // the terminal that was open is still the same one
     expect(await page.evaluate(() => !!window.refs.get('term-' + window.store.activeTabId)?.term)).toBe(true)
     await page.locator('.simple-menu').click()
@@ -399,7 +399,7 @@ test('split and type in all, which production has to confirm', async () => {
     await expect(page.locator('.simple-broadcast')).toHaveAttribute('aria-pressed', 'false')
     await page.locator('.simple-split').click()
     expect(await page.evaluate(() => window.store.layout)).toBe('c1')
-    await page.evaluate(() => window.store.toggleDarkLight())
+    await page.evaluate(() => window.store.setTheme('defaultLight'))
     await page.waitForTimeout(400)
     await shot(page, 'light')
     await page.setViewportSize({ width: 760, height: 520 })

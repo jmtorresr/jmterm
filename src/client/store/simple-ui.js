@@ -14,8 +14,7 @@ import message from '../components/common/message'
 import { getRunTargets, setConfirmedBroadcast } from '../common/production-guard.js'
 import { confirmProduction } from '../components/production-guard/production-confirm'
 import { broadcastState, showsFilePane } from '../common/simple-ui.js'
-import isColorDark from '../common/is-color-dark'
-import { defaultTheme, defaultThemeLight } from '../common/theme-defaults'
+import { defaultTheme, defaultThemeBlack, defaultThemeLight } from '../common/theme-defaults'
 
 const e = window.translate
 let sources = new Set()
@@ -82,10 +81,10 @@ export default Store => {
     if (!store.simplePanelOpen) store.setSimplePanelOpen(true)
   }
 
-  Store.prototype.newBookmarkOfType = function (type, groupId) {
+  Store.prototype.newBookmarkOfType = function (type, groupId, values) {
     const { store } = window
     if (groupId) store.currentBookmarkGroupId = groupId
-    store.openBookmarkEdit({ ...getInitItem([], settingMap.bookmarks), type })
+    store.openBookmarkEdit({ ...getInitItem([], settingMap.bookmarks), type, ...values })
   }
 
   Store.prototype.handleCloseSimpleForm = function () {
@@ -114,10 +113,33 @@ export default Store => {
     setTimeout(() => store.changeActiveTabId(activeTabId), 100)
   }
 
-  Store.prototype.toggleDarkLight = function () {
+  // the ready-made backgrounds of the menu, dark first
+  Store.prototype.getSimpleThemes = function () {
+    return [
+      { id: defaultTheme().id, name: e('simpleDark') },
+      { id: defaultThemeBlack().id, name: e('simpleBlack') },
+      { id: defaultThemeLight().id, name: e('simpleLight') }
+    ]
+  }
+
+  Store.prototype.setSimpleHome = function (open) {
+    window.store.simpleHome = open
+  }
+
+  Store.prototype.toggleFavorite = function (id) {
     const { store } = window
-    const dark = isColorDark(store.getUiThemeConfig().main)
-    store.setTheme((dark ? defaultThemeLight() : defaultTheme()).id)
+    store.editItem(id, { favorite: !store.bookmarksMap.get(id)?.favorite }, settingMap.bookmarks)
+  }
+
+  Store.prototype.setDeviceKind = function (id, kind) {
+    window.store.editItem(id, { deviceKind: kind }, settingMap.bookmarks)
+  }
+
+  Store.prototype.newQuickCommand = function () {
+    const { store } = window
+    store.settingTab = settingMap.quickCommands
+    store.setSettingItem(getInitItem([], settingMap.quickCommands))
+    store.openSettingModal()
   }
 
   Store.prototype.stopSimpleBroadcast = function () {

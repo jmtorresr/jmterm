@@ -151,7 +151,8 @@ export function buildVisibleTreeRows ({
       path,
       count: countBookmarks(group),
       // subgroups inherit the mark, see common/production-guard.js
-      production: Boolean(group.production || parent?.production)
+      production: Boolean(group.production || parent?.production),
+      color: group.color || parent?.color || ''
     }
     rows.push(row)
 
@@ -188,7 +189,8 @@ export function buildVisibleTreeRows ({
         parentId: nextParentId,
         depth,
         path: groupPath,
-        production: row.production
+        production: row.production,
+        color: row.color
       })
       if (hasFilter) {
         matchedRowKeys.push(key)

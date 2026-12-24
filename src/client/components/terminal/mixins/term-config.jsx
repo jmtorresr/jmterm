@@ -1,6 +1,7 @@
 import message from '../../common/message'
 import ExternalLink from '../../common/external-link.jsx'
 import { isWin, rendererTypes } from '../../../common/constants.js'
+import { terminalKeywords } from '../../../common/output-colors.js'
 import {
   getWebglCircuitSnapshot,
   resetWebglCircuit
@@ -17,9 +18,13 @@ export const configMixin = {
       : props.tab[name] || props.config[name]
   },
 
+  setOutputColors () {
+    this.keywordAddon?.setKeywords(terminalKeywords(this.props.config))
+  },
+
   checkConfigChange (prevProps, props) {
-    if (prevProps.config.keywords !== props.config.keywords) {
-      this.keywordAddon?.setKeywords(props.config.keywords)
+    if (['keywords', 'uiMode', 'simpleOutputColors'].some(k => prevProps.config[k] !== props.config[k])) {
+      this.setOutputColors()
     }
     for (const k of this.terminalConfigProps) {
       const { name, type } = k

@@ -87,7 +87,7 @@ describe('terminal themes', function () {
       await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(237, 237, 237)')
       expect(await page.evaluate(() => [...new Set(window.backgrounds)])).equal(['rgb(237, 237, 237)'])
       await page.evaluate(() => window.store.setTheme('default'))
-      await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(18, 18, 20)')
+      await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(11, 13, 16)')
     } finally {
       await app.close()
     }

@@ -51,7 +51,7 @@ import {
 import getInitItem from '../common/init-setting-item'
 import createTitle from '../common/create-title'
 import buildMap from '../common/build-map'
-import { simpleBarHeight } from '../common/simple-ui.js'
+import { simpleBarHeight, simpleBigBarHeight } from '../common/simple-ui.js'
 import {
   theme
 } from 'antd'
@@ -78,7 +78,9 @@ class Store {
 
   // height taken at the top of the window by the Simple interface's bar
   get topBarHeight () {
-    return window.store.isSimpleUi ? simpleBarHeight : 0
+    const { store } = window
+    if (!store.isSimpleUi) return 0
+    return store._config.simpleBigBar ? simpleBigBarHeight : simpleBarHeight
   }
 
   // width the open panel of the Simple interface takes from the terminals

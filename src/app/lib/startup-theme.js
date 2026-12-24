@@ -1,6 +1,7 @@
 // Only these three colors are needed before the renderer loads. Keep the
 // built-ins in sync with client/common/theme-defaults.js (covered by tests).
-const dark = { main: '#121214', 'main-dark': '#000000', text: '#dddddd' }
+const dark = { main: '#0b0d10', 'main-dark': '#050608', text: '#e0e4e7' }
+const black = { main: '#000000', 'main-dark': '#000000', text: '#e0e4e7' }
 const light = { main: '#ededed', 'main-dark': '#cccccc', text: '#555555' }
 
 // The picker can save CSS #RGBA or #RRGGBBAA. Electron reads eight digits
@@ -45,6 +46,7 @@ async function readPalette (id) {
 exports.getStartupTheme = async function (id) {
   if (!id || id === 'default' || typeof id !== 'string') return dark
   if (id === 'defaultLight') return light
+  if (id === 'defaultBlack') return black
   try {
     const palette = await readPalette(id)
     // The result goes into both BrowserWindow options and the loading page.

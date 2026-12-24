@@ -276,8 +276,9 @@ export const socketMixin = {
     term.displayRaw = displayRaw
     // The user may have edited the rules while the connection was opening.
     this.keywordAddon = new KeywordHighlighterAddon(
-      this.props.config.keywords, () => this.props.config.disableKeywordHighlight, flowControlled
+      [], () => this.props.config.disableKeywordHighlight, flowControlled
     )
+    this.setOutputColors()
     term.loadAddon(this.keywordAddon)
     const socket = openSocket(r)
     socket.onclose = this.oncloseSocket

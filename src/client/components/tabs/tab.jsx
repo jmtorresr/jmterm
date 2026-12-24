@@ -26,6 +26,8 @@ import Input from '../common/input-auto-focus'
 import formatSshTunnel, { sshTunnelStatusText } from '../../common/format-ssh-tunnel'
 import { statusMap } from '../../common/constants'
 import createName, { createTitleTag } from '../../common/create-title'
+import DeviceIcon from '../common/device-icon'
+import { folderColor } from '../../common/device-kind.js'
 import { canCopyConfig } from '../../common/config-copies.js'
 import { getSessionLabel } from '../../common/session-label.js'
 import { getOscTitle } from '../../common/osc-title.js'
@@ -479,6 +481,9 @@ class Tab extends Component {
       trigger: ['contextMenu']
     }
     const { tabCount, color } = tab
+    const { store } = window
+    const saved = store.isSimpleUi && store.bookmarksMap.get(tab.srcId)
+    const folder = saved && folderColor(store.bookmarkGroups, saved.id)
     const runningQm = window.store.runningQuickCommands[id]
     const styleTag = color
       ? {
@@ -497,6 +502,7 @@ class Tab extends Component {
           data-touch-drag='tab'
           ref={this.tabRef}
           data-id={id}
+          style={folder ? { '--folder': folder } : undefined}
           onMouseEnter={config?.switchTabOnHover ? this.onMouseEnter : undefined}
           {...pick(this, [
             'onDrag',
@@ -533,7 +539,7 @@ class Tab extends Component {
                     )
                   : null}
                 {tab.isPinned && <PushpinFilled className='tab-pin' />}
-                {tab.icon && createTitleTag(tab)}
+                {tab.icon ? createTitleTag(tab) : store.isSimpleUi && <DeviceIcon item={saved || tab} />}
                 {
                   runningQm && (
                     <LoadingOutlined
