@@ -75,7 +75,7 @@ test('terminal background widget follows theme changes and restores the current 
     })
     const overlay = page.locator('.terminal-normal-buffer')
     await expect(overlay).toHaveCSS('background-color', 'rgb(11, 13, 16)')
-    await expect(overlay).toHaveCSS('color', 'rgb(221, 221, 221)')
+    await expect(overlay).toHaveCSS('color', 'rgb(224, 228, 231)')
     await overlay.locator('.terminal-normal-buffer-close').click()
     // Existing CSS widgets can customize --main locally on a terminal.
     // An explicit terminal color takes precedence until the widget stops.
@@ -86,7 +86,7 @@ test('terminal background widget follows theme changes and restores the current 
     await expect.poll(() => page.evaluate(() => {
       const ref = [...window.refs.values()].find(r => r.term && r.domRef?.current)
       return ref.term._core._themeService.colors.selectionBackgroundOpaque.css
-    })).toBe('#7f8d9a99')
+    })).toBe('#64778973')
     if (gpu) {
       await page.evaluate(() => window.store.updateConfig({ rendererType: 'webGL' }))
       expected.renderer = '#123456'

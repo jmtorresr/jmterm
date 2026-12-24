@@ -178,7 +178,8 @@ test('colours in the terminal, and the switch that turns them off', async () => 
     const colored = { 'Gi1/0/1': 4, is: '', up: 2, 'Gi1/0/2': 4, down: 1, '192.0.2.1': 5 }
     await expect.poll(() => colors(text)).toEqual(colored)
     // what the program coloured itself stays as it is
-    expect(await colors('\x1b[33mlink up')).toEqual({ link: 3, up: 3 })
+    // polled: the shell may still be writing its greeting
+    await expect.poll(() => colors('\x1b[33mlink up')).toEqual({ link: 3, up: 3 })
     const pick = async name => {
       await page.locator('.simple-menu').click()
       await page.getByText(name, { exact: true }).click()
