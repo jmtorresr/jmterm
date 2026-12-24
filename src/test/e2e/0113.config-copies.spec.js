@@ -251,7 +251,7 @@ test('the small server form saves, edits and shows what is missing', async () =>
     await expect(form).toHaveCount(0)
     await expect.poll(() => page.evaluate(() => window.store.tabs.length)).toBe(before + 1)
     await expect.poll(() => page.evaluate(() => window.store.currentTab?.status)).toBe('success')
-    for (const type of ['RDP', 'VNC', 'Telnet', 'FTP', 'Web', 'serial']) {
+    for (const type of ['RDP', 'VNC', 'Telnet', 'FTP', 'Web', 'Serie']) {
       await page.locator('.simple-new').click()
       await page.locator('.ant-dropdown-menu-item', { hasText: new RegExp(type, 'i') }).first().click()
       await expect(form.locator('.bf-actions')).toBeVisible()

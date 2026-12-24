@@ -1,4 +1,5 @@
 import createName from '../../common/create-title'
+import { groupTitle } from '../../common/group-title.js'
 import { defaultBookmarkGroupId } from '../../common/constants'
 import { getRootBookmarkGroups } from '../../common/bookmark-group-tree.js'
 import {
@@ -137,7 +138,7 @@ export function buildVisibleTreeRows ({
       return
     }
     visitedGroupIds.add(group.id)
-    const groupPath = group.title ? [...path, group.title] : path
+    const groupPath = group.title ? [...path, groupTitle(group)] : path
 
     const index = rows.length
     const depth = (parent?.depth || 0) + 1

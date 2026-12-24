@@ -1,3 +1,4 @@
+import { groupTitle } from '../../common/group-title.js'
 import { TreeSelect, Tabs, Select, Empty } from 'antd'
 import { useState } from 'react'
 import copy from 'json-deep-copy'
@@ -37,7 +38,7 @@ function BookmarkSelect (props) {
       },
       mapGroup: (group, children) => {
         const node = {
-          title: group.title,
+          title: groupTitle(group),
           value: group.id,
           key: group.id
         }

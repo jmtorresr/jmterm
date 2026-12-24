@@ -6,6 +6,7 @@ import { memo } from 'react'
 import classnames from 'classnames'
 import SessionLabel from '../session-label/session-label'
 import ItemIcon from '../common/item-icon'
+import { groupTitle } from '../../common/group-title.js'
 import uid from '../../common/uid'
 import { parseSearchKeywords } from '../../common/search-keywords.js'
 
@@ -106,7 +107,7 @@ function TreeListItem (props) {
       )
     : null
   const title = isGroup
-    ? item.title
+    ? groupTitle(item)
     : props.itemLabel
   // the ancestor path first: with the indent capped, the row's own position in
   // the tree is no longer readable from the left edge alone
@@ -154,7 +155,7 @@ function TreeListItem (props) {
           ? (
             <>
               {groupTag}
-              <span className='elli'>{item.title || 'no title'}</span>
+              <span className='elli'>{groupTitle(item) || 'no title'}</span>
               {props.itemMeta && (
                 <span className={classnames('tree-item-meta', { 'is-production': item.production })}>
                   {props.itemMeta}

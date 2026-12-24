@@ -1,4 +1,5 @@
 // bookmark select tree (copied from legacy)
+import { groupTitle } from '../../../common/group-title.js'
 import createTitle from '../../../common/create-title'
 import buildMap from '../../../common/build-map.js'
 import { mapBookmarkGroupTree } from '../../../common/bookmark-group-tree.js'
@@ -36,7 +37,7 @@ function buildTreeData (bookmarkGroups, bookmarkMap) {
       // a category with nothing under it is not a useful place to jump to
       if (!children.length) return null
       return {
-        title: group.title,
+        title: groupTitle(group),
         value: group.id,
         key: group.id,
         selectable: false, // Make categories non-selectable

@@ -73,7 +73,7 @@ test('bookmark form fits a phone and keeps the active tab and draft on resize', 
     await expect(submit).toBeInViewport({ ratio: 1 })
 
     await page.setViewportSize({ width: 320, height: 700 })
-    await expect(typeButtons.getByRole('radio', { name: 'Ssh/Sftp' })).toBeChecked()
+    await expect(typeButtons.getByRole('radio', { name: 'SSH/SFTP' })).toBeChecked()
     await typeButtons.getByText(web, { exact: true }).click()
     await expect(form.locator('#web-form_url')).toBeVisible()
     const webRadio = typeButtons.getByRole('radio', { name: web, exact: true })

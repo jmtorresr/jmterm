@@ -5,6 +5,7 @@
  */
 
 import buildMap from './build-map.js'
+import { groupTitle } from './group-title.js'
 import { mapBookmarkGroupTree } from './bookmark-group-tree.js'
 import { parseSearchKeywords, matchesSearchKeywords } from './search-keywords.js'
 import { getProductionBookmarkIds } from './production-guard.js'
@@ -22,7 +23,7 @@ function getPaths (bookmarkGroups) {
       const own = (group.bookmarkIds || []).filter(id => !paths.has(id))
       own.forEach(id => paths.set(id, []))
       const ids = [...own, ...children.flat()]
-      ids.forEach(id => paths.get(id).unshift(group.title || ''))
+      ids.forEach(id => paths.get(id).unshift(groupTitle(group)))
       return ids
     }
   })

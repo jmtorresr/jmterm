@@ -9,6 +9,8 @@ En la interfaz Simple:
 - **Copiar al seleccionar y pegar con clic derecho**, en la rueda → Copiar y pegar. Con el pegado activado, **Mayús + clic derecho** abre el menú de siempre.
 - **Equipos abiertos a la vista:** un punto en la lista, verde si está conectado, azul si está conectando y rojo si se cortó.
 - **Recuperar las sesiones anteriores:** un botón en Inicio vuelve a abrir los equipos que tenías la última vez.
+- **Ajustes más sencillos:** a la vista quedan Ajustes, Temas y Comandos; lo demás está en «Más».
+- **Todo en español** en la barra de CPU, memoria y disco y en sus detalles, y la carpeta «default» se llama ahora General.
 
 | Sistema | Archivo |
 |---|---|

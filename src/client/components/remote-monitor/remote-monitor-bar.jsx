@@ -93,8 +93,8 @@ function summaryFor (id, snapshot, levels) {
   if (id === 'memory') {
     const memory = groupOf(snapshot, 'memory').data
     return memory
-      ? `Mem ${formatBytes(memory.usedBytes)} / ${formatBytes(memory.totalBytes)}`
-      : 'Mem —'
+      ? `${e('monitorMemory')} ${formatBytes(memory.usedBytes)} / ${formatBytes(memory.totalBytes)}`
+      : e('monitorMemory') + ' —'
   }
   if (id === 'upload' || id === 'download') {
     const network = groupOf(snapshot, 'network').data
@@ -104,17 +104,17 @@ function summaryFor (id, snapshot, levels) {
   }
   if (id === 'uptime') {
     const uptime = groupOf(snapshot, 'uptime').data
-    return `Up ${uptime ? compactDuration(uptime.seconds) : '—'}`
+    return `${e('monitorUptime')} ${uptime ? compactDuration(uptime.seconds) : '—'}`
   }
   if (id === 'users') {
     const users = groupOf(snapshot, 'users').data?.users
-    if (!users) return 'Users —'
-    if (!users.length) return 'Users 0'
+    if (!users) return e('monitorUsers') + ' —'
+    if (!users.length) return e('monitorUsers') + ' 0'
     return users.length > 1 ? `${users[0]} +${users.length - 1}` : users[0]
   }
   if (id === 'disks') {
     const disks = sortDisks(groupOf(snapshot, 'disks').data)
-    if (!disks.length) return 'Disk —'
+    if (!disks.length) return e('monitorDisk') + ' —'
     const shown = disks.slice(0, 3)
     const groupReady = groupOf(snapshot, 'disks').status === 'ready'
     return (

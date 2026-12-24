@@ -2,6 +2,7 @@ import { Input, Radio, Select, Space, Switch } from 'antd'
 import { MoonOutlined, SunOutlined } from '@ant-design/icons'
 import { isWin, proxyHelpLink } from '../../common/constants'
 import createEditLangLink from '../../common/create-lang-edit-link'
+import { themeName } from '../theme/theme-list-item'
 import { uiThemes } from '../../common/setting-options'
 import isColorDark from '../../common/is-color-dark'
 import Link from '../common/external-link'
@@ -79,7 +80,7 @@ export default function commonGroups ({ config, store, save }) {
               {...props} popupMatchSelectWidth={false}
               options={uiThemes(store).map(({ id, name, uiThemeConfig }) => ({
                 value: id,
-                label: <>{isColorDark(uiThemeConfig.main) ? <MoonOutlined /> : <SunOutlined />} {name}</>
+                label: <>{isColorDark(uiThemeConfig.main) ? <MoonOutlined /> : <SunOutlined />} {themeName({ id, name })}</>
               }))}
             />
           )

@@ -177,6 +177,18 @@
   align-self center
   margin 0 -3px 0 -5px
   z-index 1
+// "More" goes right after the tabs, and one button to close is enough
+.ui-simple
+  .setting-tabs > .ant-tabs-nav
+    > .ant-tabs-nav-wrap
+      flex 0 1 auto
+    > .ant-tabs-extra-content
+      margin-left 22px
+  @media (min-width 801px)
+    .setting-tabs
+      padding-left 20px
+    .alt-close-setting-wrap
+      display none
 .simple-production
   color var(--error)
 .simple-welcome

@@ -3,6 +3,7 @@
  */
 
 import buildMap from '../../../common/build-map.js'
+import { groupTitle } from '../../../common/group-title.js'
 import { mapBookmarkGroupTree } from '../../../common/bookmark-group-tree.js'
 
 export default (bookmarkGroups = [], disabledId = '', returnMap = false, currentParentId = '') => {
@@ -14,7 +15,7 @@ export default (bookmarkGroups = [], disabledId = '', returnMap = false, current
       const node = {
         key: group.id,
         value: group.id,
-        title: group.title,
+        title: groupTitle(group),
         disabled: group.id === disabledId || group.id === currentParentId
       }
       if (children.length) {

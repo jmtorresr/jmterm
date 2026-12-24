@@ -112,7 +112,7 @@ export default class BookmarkIndex2 extends PureComponent {
       : keys
     const options = filtered.map(value => ({
       value,
-      label: value === connectionMap.ssh ? 'Ssh/Sftp' : e(value)
+      label: value === connectionMap.ssh ? 'SSH/SFTP' : e(value)
     }))
     return (
       <Radio.Group

@@ -4,7 +4,8 @@
 
 import { auto } from 'manate/react'
 import { pick } from 'lodash-es'
-import { Spin } from 'antd'
+import { Dropdown, Spin } from 'antd'
+import { DownOutlined } from '@ant-design/icons'
 import { lazy, Suspense } from 'react'
 import SettingModal from './setting-wrap'
 import LazyBoundary from '../common/lazy-boundary'
@@ -27,6 +28,27 @@ const TabTriggers = lazy(() => import('./tab-triggers'))
 const Loading = () => <div style={{ padding: 20, textAlign: 'center' }}><Spin /></div>
 
 const e = window.translate
+
+// The Simple interface keeps the everyday tabs in view, with the names used in
+// the rest of it, and the others under "More"; the one in use is always shown.
+const simpleTabNames = {
+  [settingMap.setting]: 'settings',
+  [settingMap.terminalThemes]: 'simpleThemes',
+  [settingMap.quickCommands]: 'simpleCommands'
+}
+
+function simpleTabs (items, active, all) {
+  const named = items.map(item => {
+    const name = simpleTabNames[item.key] || (item.key === settingMap.bookmarks ? 'simpleServers' : '')
+    return name ? { ...item, label: e(name) } : item
+  })
+  const isMain = item => item.key in simpleTabNames
+  if (all) return { shown: named, more: [] }
+  return {
+    shown: [...named.filter(isMain), ...named.filter(item => !isMain(item) && item.key === active)],
+    more: named.filter(item => !isMain(item) && item.key !== active)
+  }
+}
 
 export default auto(function SettingModalWrap (props) {
   const selectItem = (item) => {
@@ -132,10 +154,22 @@ export default auto(function SettingModalWrap (props) {
     if (!isAIDisabled()) {
       items.push({ key: settingMap.aiConfigs, label: getAIConfigsLabel() })
     }
+    const isMobile = store.innerWidth <= settingPanelMobileBreakpoint
+    const { shown, more } = store.isSimpleUi ? simpleTabs(items, settingTab, isMobile) : { shown: items, more: [] }
     const tabsProps = {
       activeKey: settingTab,
       animated: false,
-      items,
+      items: shown,
+      tabBarExtraContent: more.length > 0
+        ? (
+          <Dropdown
+            trigger={['click']}
+            menu={{ items: more.map(({ key, label }) => ({ key, label })), onClick: ({ key }) => store.handleChangeSettingTab(key) }}
+          >
+            <button type='button' className='simple-btn setting-more'>{e('simpleMore')} <DownOutlined /></button>
+          </Dropdown>
+          )
+        : null,
       onChange: store.handleChangeSettingTab,
       destroyOnHidden: true,
       className: 'setting-tabs',
@@ -143,7 +177,7 @@ export default auto(function SettingModalWrap (props) {
       // the panel turns into a phone style drill-down at 800px (same
       // breakpoint as the media query in setting-wrap.styl), collapse the tab
       // bar there too instead of letting antd hide the overflow tabs
-      isMobile: store.innerWidth <= settingPanelMobileBreakpoint
+      isMobile
     }
     return (
       <>

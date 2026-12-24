@@ -6,6 +6,7 @@ import {
   Input
 } from 'antd'
 import { useState, useMemo, useEffect, useRef } from 'react'
+import { groupTitle } from '../../common/group-title.js'
 import { defaultBookmarkGroupId, settingMap } from '../../common/constants'
 import deepCopy from 'json-deep-copy'
 import createTitle, { createTitleWithTag } from '../../common/create-title'
@@ -63,13 +64,13 @@ function buildData (bookmarks, bookmarkGroups, searchText = '') {
     mapBookmark: buildLeaf,
     mapGroup: (group, children) => {
       // Filter: include group if it matches or has matching children
-      if (searchText && !matchesSearch(group.title || '') && !children.length) {
+      if (searchText && !matchesSearch(groupTitle(group)) && !children.length) {
         return null
       }
       const node = {
         key: group.id,
         value: group.id,
-        title: group.title
+        title: groupTitle(group)
       }
       if (children.length) {
         node.children = children

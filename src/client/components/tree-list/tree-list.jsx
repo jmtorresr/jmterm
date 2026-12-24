@@ -19,6 +19,7 @@ import copy from 'json-deep-copy'
 import NewButtonsGroup from './bookmark-toolbar'
 import findBookmarkGroupId from '../../common/find-bookmark-group-id'
 import getInitItem from '../../common/init-setting-item'
+import { groupTitle } from '../../common/group-title.js'
 import uid from '../../common/uid'
 import { action } from 'manate'
 import './tree-list.styl'
@@ -664,7 +665,7 @@ export default class ItemListTree extends Component {
     e.stopPropagation()
     if (isGroup) {
       this.setState({
-        categoryTitle: '' + item.title,
+        categoryTitle: groupTitle(item),
         categoryColor: item.color || '',
         categoryIcon: item.icon || '',
         categoryId: item.id,
