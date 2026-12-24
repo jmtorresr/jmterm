@@ -19,10 +19,6 @@ import updateMirrors from '../../common/update-mirrors.json'
 import './upgrade.styl'
 
 const e = window.translate
-const {
-  homepage
-} = packInfo
-
 const downloadMirrorList = Object.keys(updateMirrors)
 
 export default class Upgrade extends PureComponent {
@@ -143,7 +139,7 @@ export default class Upgrade extends PureComponent {
     })
     if (!releaseVer) {
       return this.changeProps({
-        error: 'Can not get version info'
+        error: e('updateCheckFailed')
       })
     }
     const { skipVersion = 'v0.0.0' } = this.props
@@ -188,12 +184,12 @@ export default class Upgrade extends PureComponent {
           </span>
         </div>
         <div className='upgrade-panel-body'>
-          You can visit
+          {e('updateByHand')}
           <Link
-            to={homepage}
+            to={packInfo.releases}
             className='mg1x'
-          >{homepage}
-          </Link> to download new version.
+          >{packInfo.releases}
+          </Link>
         </div>
       </div>
     )

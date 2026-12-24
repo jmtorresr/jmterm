@@ -23,9 +23,24 @@ function assetFor (release, tag, src) {
 }
 
 const repo = 'jmtorresr/jmterm'
+const sumsFile = 'SHA256SUMS.txt'
 
 function downloadUrl (tag, name) {
   return `https://github.com/${repo}/releases/download/${tag}/${name}`
+}
+
+// Published next to the installers, so verifying does not depend on the API,
+// which refuses everybody on a shared address after 60 requests an hour.
+// Releases before 6.12.1 do not have it.
+async function publishedDigest (http, tag, src, name) {
+  const options = { maxContentLength: 1024 * 1024 }
+  try {
+    const { data } = await http.get(downloadUrl(tag, sumsFile), { ...options, responseType: 'text' })
+    const line = String(data).split('\n').map(l => /^([a-f0-9]{64}) [ *](.+?)\r?$/.exec(l)).find(m => m?.[2] === name)
+    if (line) return line[1]
+  } catch {}
+  const { data } = await http.get(`https://api.github.com/repos/${repo}/releases/tags/${tag}`, { ...options, responseType: 'json' })
+  return assetFor(data, tag, src).digest.slice(7)
 }
 
 async function download (options, dir, progress) {
@@ -40,8 +55,7 @@ async function download (options, dir, progress) {
   const platform = src?.startsWith('win') ? 'win32' : src?.startsWith('mac') ? 'darwin' : 'linux'
   format(src, platform)
   const name = 'jmterm-' + tag.slice(1) + '-' + src
-  const { data: release } = await http.get(`https://api.github.com/repos/${repo}/releases/tags/${tag}`, { responseType: 'json', maxContentLength: 1024 * 1024 })
-  const digest = assetFor(release, tag, src).digest.slice(7)
+  const digest = await publishedDigest(http, tag, src, name)
   const file = path.join(dir, name)
   const { data, headers } = await http.get(downloadUrl(tag, name), { responseType: 'stream' })
   const size = Number(headers?.['content-length'])

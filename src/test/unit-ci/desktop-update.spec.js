@@ -58,9 +58,13 @@ test('verifies downloads with the digest GitHub publishes for the asset', async 
   const name = 'jmterm-1.2.3-' + src
   const digest = createHash('sha256').update('good').digest('hex')
   let body = 'good'
+  let sums
+  let api = 0
+  const missing = () => { throw new Error('404') }
   t.mock.method(require('axios'), 'create', () => ({
     get: async url => {
-      if (url === 'https://api.github.com/repos/jmtorresr/jmterm/releases/tags/v1.2.3') return { data: { tag_name: 'v1.2.3', assets: [{ name, size: 4, digest: 'sha256:' + digest }] } }
+      if (url.endsWith('/v1.2.3/SHA256SUMS.txt')) return sums ? { data: sums } : missing()
+      if (url === 'https://api.github.com/repos/jmtorresr/jmterm/releases/tags/v1.2.3') return ++api && { data: { tag_name: 'v1.2.3', assets: [{ name, size: 4, digest: 'sha256:' + digest }] } }
       assert.equal(url, 'https://github.com/jmtorresr/jmterm/releases/download/v1.2.3/' + name)
       return { data: Readable.from([Buffer.from(body)]) }
     }
@@ -68,6 +72,19 @@ test('verifies downloads with the digest GitHub publishes for the asset', async 
   const run = () => download({ tag: 'v1.2.3', src }, temporary(t), () => {})
   assert.equal(fs.readFileSync(await run(), 'utf8'), 'good')
   for (body of ['go', 'evil']) await assert.rejects(run, /verification/)
+  // with the published list the API is not needed, and it is just as strict
+  api = 0
+  sums = `${'a'.repeat(64)}  jmterm-1.2.3-mac-x64.dmg\n${digest}  ${name}\n`
+  body = 'good'
+  assert.equal(fs.readFileSync(await run(), 'utf8'), 'good')
+  body = 'evil'
+  await assert.rejects(run, /verification/)
+  assert.equal(api, 0)
+  // a list without this file is not enough
+  sums = `${'a'.repeat(64)}  other\n`
+  body = 'good'
+  await run()
+  assert.equal(api, 1)
 })
 
 test('finds flat, wrapped and loose archives and rejects ambiguous layouts', t => {

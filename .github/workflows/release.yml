@@ -75,4 +75,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           test "$(ls files | wc -l)" = 6
+          (cd files && sha256sum -- jmterm-* > ../SHA256SUMS.txt && mv ../SHA256SUMS.txt .)
           gh release create "$GITHUB_REF_NAME" files/* --verify-tag --title "jmterm $GITHUB_REF_NAME" --notes-file RELEASE_NOTES.md

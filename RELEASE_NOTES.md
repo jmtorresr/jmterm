@@ -1,3 +1,5 @@
+Corrige el aviso de versión nueva: fallaba con «Can not get version info» cuando la red había agotado las consultas que GitHub permite por hora. Ahora no depende de ese límite, tampoco al descargar.
+
 ## Novedades de la 6.12
 
 - **Seleccionar varios equipos** con Ctrl, Mayús o Ctrl + A, para conectarlos, moverlos, arrastrarlos o borrarlos juntos. Funciona en las dos interfaces.

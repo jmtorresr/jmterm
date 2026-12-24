@@ -30,8 +30,15 @@ function getLatestRelease () {
   }).catch(() => null)
 }
 
+// The API allows 60 requests an hour for everybody behind the same address,
+// so a shared network runs out of them. The website has no such limit and
+// answers the version alone; the API is only the second try.
 export async function getLatestReleaseVersion () {
-  const tag = normalizeReleaseTag((await getLatestRelease())?.tag_name)
+  const site = await fetchData(packInfo.releases + '/latest', {
+    headers: { Accept: 'application/json', 'User-Agent': packInfo.name }
+  }).catch(() => null)
+  const tag = normalizeReleaseTag(site?.tag_name) ||
+    normalizeReleaseTag((await getLatestRelease())?.tag_name)
   if (tag) return { tag_name: tag }
 }
 
