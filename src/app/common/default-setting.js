@@ -10,7 +10,7 @@ module.exports = exports.default = {
   restoreSessionOnStart: false,
   onStartSessions: [],
   fontSize: 16,
-  fontFamily: 'Maple Mono, mono, courier-new, courier, monospace',
+  fontFamily: 'MobaFont, Maple Mono, courier-new, courier, monospace',
   execWindows: 'System32/WindowsPowerShell/v1.0/powershell.exe',
   execMac: 'zsh',
   execLinux: 'bash',

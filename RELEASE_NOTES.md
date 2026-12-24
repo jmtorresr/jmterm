@@ -4,6 +4,10 @@ Copiar y pegar con el ratón, aviso al pegar varias líneas y sesiones que se re
 
 - En la interfaz Simple, **«Apariencia»** no se abría y la **equis de Ajustes** no respondía al ratón.
 
+## Nuevo en la 6.14.1
+
+- **MobaFont es la letra de las terminales** y viene incluida para todos los sistemas. Si habías elegido otra, se queda la tuya. Se cambia en Ajustes → Terminal → Familia tipográfica. Es de Mobatek, con licencia SIL Open Font License 1.1.
+
 ## Novedades de la 6.14
 
 - **Aviso al pegar varias líneas:** enseña el texto antes de enviarlo, porque cada línea puede ejecutarse sola. No aparece dentro de editores como vim o nano. También vale para la interfaz Clásica y se puede apagar.

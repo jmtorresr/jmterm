@@ -19,6 +19,14 @@ function migrateRightClickBehavior (userConfig) {
   delete userConfig.pasteWhenContextMenu
 }
 
+// The whole config is stored, so the default font of older versions is in it.
+// Any other choice is left alone.
+function migrateDefaultFont (userConfig) {
+  if (userConfig.fontFamily === 'Maple Mono, mono, courier-new, courier, monospace') {
+    userConfig.fontFamily = defaultSetting.fontFamily
+  }
+}
+
 exports.getConfig = async (inited) => {
   const userConfig = await dbAction('data', 'findOne', {
     _id: userConfigId
@@ -31,6 +39,7 @@ exports.getConfig = async (inited) => {
   delete userConfig.hashedPassword
   delete userConfig.salt
   migrateRightClickBehavior(userConfig)
+  migrateDefaultFont(userConfig)
   const port = inited
     ? globalState.get('config').port
     : await getPort()

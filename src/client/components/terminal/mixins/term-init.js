@@ -45,7 +45,9 @@ export const initMixin = {
       loadSearchAddon(),
       loadLigaturesAddon(),
       loadUnicode11Addon(),
-      tab.enableTerminalImage ? loadImageAddon() : null
+      tab.enableTerminalImage ? loadImageAddon() : null,
+      // the cells are measured once: a bundled font has to be there by then
+      document.fonts.load('16px ' + (tab.fontFamily || config.fontFamily)).catch(() => {})
     ])
     const term = new Terminal({
       allowProposedApi: true,

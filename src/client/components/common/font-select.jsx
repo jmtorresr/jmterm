@@ -2,6 +2,8 @@ import React, { useMemo, useCallback, useState, useEffect } from 'react'
 import { Select } from 'antd'
 
 const e = window.translate
+// they come with the app, so the system does not list them
+const bundledFonts = ['MobaFont', 'Maple Mono']
 
 export default function FontSelect ({
   id,
@@ -17,7 +19,7 @@ export default function FontSelect ({
   }, [])
 
   const options = useMemo(() => {
-    return fonts.map(f => ({
+    return [...new Set([...bundledFonts, ...fonts])].map(f => ({
       value: f,
       label: (
         <span

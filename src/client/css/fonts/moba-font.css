@@ -1,0 +1,8 @@
+/* MobaFont by Mobatek, unmodified. SIL Open Font License 1.1, see MobaFont-LICENSE.txt */
+@font-face {
+  font-family: MobaFont;
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url(./MobaFont.ttf) format('truetype');
+}

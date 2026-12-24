@@ -338,3 +338,26 @@ test('the mouse reaches the menus and the close button over the tabs', async () 
     expect(await hitTest(page, app, [close])).toEqual([1])
   })
 })
+
+test('terminals use the bundled MobaFont by default', async () => {
+  await withApp(async page => {
+    await simple(page)
+    await connect(page, 'web-01')
+    const state = await page.evaluate(() => {
+      const { term } = window.refs.get('term-' + window.store.activeTabId)
+      const face = [...document.fonts].find(f => f.family.includes('MobaFont'))
+      const context = document.createElement('canvas').getContext('2d')
+      context.font = term.options.fontSize + 'px MobaFont'
+      return {
+        family: term.options.fontFamily,
+        status: face?.status,
+        off: Math.abs(term.dimensions.css.cell.width - context.measureText('W').width)
+      }
+    })
+    expect(state.family).toMatch(/^MobaFont,/)
+    expect(state.status).toBe('loaded')
+    // measured with it, not with the one behind
+    expect(state.off).toBeLessThan(0.6)
+    await shot(page, 'font')
+  })
+})

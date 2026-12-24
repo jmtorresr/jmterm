@@ -74,6 +74,10 @@ function applyImportedConfig (store, config, { fromBackup = false } = {}) {
   if (clean.activeAIConfigId && !store.aiConfigs.some(item => item.id === clean.activeAIConfigId)) {
     delete clean.activeAIConfigId
   }
+  // the default font of older versions, see app/lib/get-config.js
+  if (clean.fontFamily === 'Maple Mono, mono, courier-new, courier, monospace') {
+    delete clean.fontFamily
+  }
   // Only a full backup carries provider settings. Enabling auto sync from
   // a backup needs the same confirmation as turning on the switch.
   if (!fromBackup) delete clean.syncSetting
