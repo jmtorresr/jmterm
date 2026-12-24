@@ -116,9 +116,9 @@ export default Store => {
   // the ready-made backgrounds of the menu, dark first
   Store.prototype.getSimpleThemes = function () {
     return [
-      { id: defaultTheme().id, name: e('simpleDark') },
-      { id: defaultThemeBlack().id, name: e('simpleBlack') },
-      { id: defaultThemeLight().id, name: e('simpleLight') }
+      { id: defaultTheme().id, name: 'simpleDark' },
+      { id: defaultThemeBlack().id, name: 'simpleBlack' },
+      { id: defaultThemeLight().id, name: 'simpleLight' }
     ]
   }
 

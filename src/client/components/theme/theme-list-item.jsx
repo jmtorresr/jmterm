@@ -7,14 +7,18 @@ import { Button, Space, Tooltip } from 'antd'
 import ListItemActions from '../common/list-item-actions'
 import classnames from 'classnames'
 import highlight from '../common/highlight'
-import { defaultThemeBlackId, defaultThemeId } from '../../common/theme-defaults'
+import { defaultThemeBlackId, defaultThemeId, defaultThemeLightId } from '../../common/theme-defaults'
 import isColorDark from '../../common/is-color-dark'
 
 const e = window.translate
 
 export function themeName (item) {
-  if (item.id === defaultThemeBlackId) return e('simpleBlack')
-  return item.id === defaultThemeId ? e(item.id) : item.name
+  const name = {
+    [defaultThemeId]: 'simpleDark',
+    [defaultThemeBlackId]: 'simpleBlack',
+    [defaultThemeLightId]: 'simpleLight'
+  }[item.id]
+  return name ? e(name) : item.name
 }
 
 function ThemeSwatches ({ item }) {

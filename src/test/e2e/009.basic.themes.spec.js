@@ -138,7 +138,7 @@ describe('terminal themes', function () {
       await expect(panel.locator('.theme-editor-head h2')).toHaveText(theme.name)
       await expect(panel.locator('.theme-terminal-sample .theme-sample-tag')).toHaveText(e('preview'))
       await expect(panel.locator('.theme-terminal-sample')).toHaveCSS('background-color', 'rgb(18, 52, 86)')
-      await expect(panel.locator('.theme-current')).toHaveText(e('default'))
+      await expect(panel.locator('.theme-current')).toHaveText('Dark')
       expect(await client.evaluate(() => window.store.terminalThemes.length)).equal(before)
 
       const original = await client.evaluate(() => window.store.getUiThemeConfig().main)
@@ -148,7 +148,7 @@ describe('terminal themes', function () {
       await expect(preview).toBeVisible()
       await preview.click()
       await playwrightExpect.poll(() => client.evaluate(() => window.store.getUiThemeConfig().main)).toBe('#123456')
-      await expect(panel.locator('.theme-current')).toHaveText(e('default'))
+      await expect(panel.locator('.theme-current')).toHaveText('Dark')
       await popup.getByRole('button', { name: e('cancel') }).click()
       await playwrightExpect.poll(() => client.evaluate(() => window.store.getUiThemeConfig().main)).toBe(original)
       expect(await client.evaluate(() => window.store.terminalThemes.length)).equal(before)
@@ -398,12 +398,12 @@ describe('terminal themes', function () {
     const nameInput = panel.locator('#terminal-theme-form_themeName')
     await expect(nameInput).toHaveValue(e('newTheme'))
     await expect(nameInput).toBeEnabled()
-    await expect(panel.locator('.theme-current')).toHaveText(e('default'))
+    await expect(panel.locator('.theme-current')).toHaveText('Dark')
     await expect(panel.locator('.theme-tabs .theme-create')).toHaveCount(0)
     await expect(panel.locator('.theme-item')).toHaveCount(10)
     await expect(panel.locator('.theme-edit-slot')).toHaveCount(33)
     await panel.locator('.theme-current').click()
-    await expect(panel.locator('.theme-editor-head h2')).toHaveText(e('default'))
+    await expect(panel.locator('.theme-editor-head h2')).toHaveText('Dark')
     const tabs = client.locator('.setting-tabs')
     await tabs.getByRole('tab', { name: e('setting'), exact: true }).click()
     await tabs.getByRole('tab', { name: e('uiThemes'), exact: true }).click()
@@ -431,10 +431,10 @@ describe('terminal themes', function () {
     // the form: its fields are disabled and "apply" replaces "save and apply"
     log('apply default theme from form')
     await client.click(
-      `.setting-wrap .item-list-unit .elli:text-is("${e('default')}")`
+      '.setting-wrap .item-list-unit .elli:text-is("Dark")'
     )
     await delay(500)
-    await expect(panel.locator('.theme-editor-head h2')).toHaveText(e('default'))
+    await expect(panel.locator('.theme-editor-head h2')).toHaveText('Dark')
     await expect(panel.locator('#terminal-theme-form_themeName')).toHaveCount(0)
     const applyBtn = client
       .locator('.setting-wrap .ant-btn-primary:visible')

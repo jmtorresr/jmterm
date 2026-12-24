@@ -57,6 +57,15 @@ import {
 } from 'antd'
 import { refsTabs } from '../components/common/ref'
 
+// antd builds menus and fields by lightening this color, which turns the
+// slightest hue of a nearly black background into a clear blue
+function neutralBackground (color) {
+  const [r, g, b] = (/^#([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i.exec(color) || []).slice(1).map(v => parseInt(v, 16))
+  const max = Math.max(r, g, b)
+  if (!(max < 32) || max - Math.min(r, g, b) > 8) return color
+  return '#' + g.toString(16).padStart(2, '0').repeat(3)
+}
+
 class Store {
   constructor () {
     Object.assign(
@@ -358,7 +367,7 @@ class Store {
       token: {
         borderRadius: 3,
         colorPrimary: themeConf.primary,
-        colorBgBase: themeConf.main,
+        colorBgBase: neutralBackground(themeConf.main),
         colorError: themeConf.error,
         colorInfo: themeConf.info,
         colorSuccess: themeConf.success,

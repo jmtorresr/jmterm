@@ -134,6 +134,7 @@ test('the interface is chosen in the settings, and Classic is the default', asyn
     expect(await page.evaluate(() => !!window.refs.get('term-' + window.store.activeTabId)?.term)).toBe(true)
     await page.locator('.simple-menu').click()
     await shot(page, 'menu')
+    await page.locator('.ant-dropdown-menu-submenu-title', { hasText: 'Apariencia' }).hover()
     await page.getByText('Volver a la interfaz Clásica').click()
     await expect(page.locator('.sidebar-bar')).toBeVisible()
     await expect(page.locator('.simple-bar')).toHaveCount(0)

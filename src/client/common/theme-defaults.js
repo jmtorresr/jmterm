@@ -36,10 +36,10 @@ const defaultThemeLightFunc = () => {
       main=#ededed
       main-dark=#cccccc
       main-light=#fefefe
-      text=#555
-      text-light=#777
-      text-dark=#444
-      text-disabled=#888
+      text=#3a3a3a
+      text-light=#111
+      text-dark=#5c5c5c
+      text-disabled=#8a8a8a
       primary=#08c
       info=#FFD166
       success=#06D6A0
@@ -49,30 +49,29 @@ const defaultThemeLightFunc = () => {
 }
 
 const defaultThemeLightTerminal = () => {
-  return parsor(`
-background=#121214
-foreground=#af9a91
-cursor=#af9a91
-selectionBackground=#575256
-cursorAccent=#121214
-black=#572100
-red=#ba3934
-green=#91773f
-yellow=#b55600
-blue=#5f63b4
-magenta=#a17c7b
-cyan=#8faea9
-white=#af9a91
-brightBlack=#4e4b61
-brightRed=#d9443f
-brightGreen=#d6b04e
-brightYellow=#f66813
-brightBlue=#8086ef
-brightMagenta=#e2c2bb
-brightCyan=#a4dce7
-brightWhite=#d2c7a9
-    `
-  )
+  return {
+    foreground: '#333333',
+    background: '#ededed',
+    cursor: '#333333',
+    cursorAccent: '#ededed',
+    selectionBackground: 'rgba(0, 120, 200, 0.28)',
+    black: '#1f1f1f',
+    red: '#c0262d',
+    green: '#11713f',
+    yellow: '#855600',
+    blue: '#1560a8',
+    magenta: '#9a2a9a',
+    cyan: '#0b6875',
+    white: '#5c5c5c',
+    brightBlack: '#666666',
+    brightRed: '#cc1f2f',
+    brightGreen: '#0f7540',
+    brightYellow: '#8a5a00',
+    brightBlue: '#0b63c5',
+    brightMagenta: '#a826a8',
+    brightCyan: '#0a6c7c',
+    brightWhite: '#444444'
+  }
 }
 
 // background is the main color of the interface, see resolve-theme.js

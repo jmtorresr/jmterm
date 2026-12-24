@@ -10,11 +10,10 @@ import {
   BgColorsOutlined,
   BulbOutlined,
   CloudSyncOutlined,
+  CheckOutlined,
   CodeOutlined,
-  ColumnHeightOutlined,
   DesktopOutlined,
   DownOutlined,
-  HighlightOutlined,
   HistoryOutlined,
   HomeOutlined,
   InfoCircleOutlined,
@@ -25,7 +24,6 @@ import {
   SearchOutlined,
   SettingOutlined,
   SplitCellsOutlined,
-  ToolOutlined,
   AppstoreOutlined,
   UpCircleOutlined
 } from '@ant-design/icons'
@@ -77,14 +75,38 @@ export default auto(function SimpleBar ({ store }) {
     return items
   }
 
+  // what can be on or off keeps its name and shows a check
+  const toggle = (key, label, on, onClick) => ({
+    key, label: e(label), icon: on ? <CheckOutlined /> : <span className='anticon' />, onClick
+  })
+
+  function lookItems () {
+    return [
+      {
+        type: 'group',
+        label: e('simpleBackground'),
+        children: store.getSimpleThemes().map(({ id, name }) =>
+          toggle('background-' + id, name, config.theme === id, () => store.setTheme(id)))
+      },
+      { type: 'divider' },
+      toggle('colors', 'simpleColors', config.simpleOutputColors !== false, () =>
+        store.setConfig({ simpleOutputColors: store.config.simpleOutputColors === false })),
+      toggle('big-bar', 'simpleBigBar', config.simpleBigBar, () => {
+        store.setConfig({ simpleBigBar: !store.config.simpleBigBar })
+        store.triggerResize()
+      }),
+      toggle('tools', 'simpleShowTools', config.simpleShowTools, () =>
+        store.setConfig({ simpleShowTools: !store.config.simpleShowTools })),
+      { type: 'divider' },
+      { key: 'themes', label: e('simpleMoreThemes'), icon: <BgColorsOutlined />, onClick: store.openTerminalThemes },
+      { key: 'classic', label: e('simpleBackToClassic'), icon: <LayoutOutlined />, onClick: () => store.setUiMode('classic') }
+    ]
+  }
+
   function menuItems () {
     const history = config.disableConnectionHistory ? [] : store.history.slice(0, recentCount)
     return [
-      { key: 'settings', label: e('settings'), icon: <SettingOutlined />, onClick: store.openSetting },
-      { key: 'themes', label: e('uiThemes'), icon: <BgColorsOutlined />, onClick: store.openTerminalThemes },
-      { key: 'sync', label: e('simpleSync'), icon: <CloudSyncOutlined />, onClick: store.openSettingSync },
-      { key: 'widgets', label: e('widgets'), icon: <AppstoreOutlined />, onClick: store.openWidgetsModal },
-      { type: 'divider' },
+      { key: 'look', label: e('simpleLook'), icon: <BulbOutlined />, children: lookItems() },
       history.length > 0 && {
         key: 'history',
         label: e('history'),
@@ -95,41 +117,10 @@ export default auto(function SimpleBar ({ store }) {
           onClick: () => store.onSelectHistory(item.tab)
         }))
       },
-      {
-        key: 'tools',
-        label: e(config.simpleShowTools ? 'simpleHideTools' : 'simpleShowTools'),
-        icon: <ToolOutlined />,
-        onClick: () => store.setConfig({ simpleShowTools: !config.simpleShowTools })
-      },
-      {
-        key: 'background',
-        label: e('simpleBackground'),
-        icon: <BulbOutlined />,
-        children: store.getSimpleThemes().map(({ id, name }) => ({
-          key: 'background-' + id,
-          label: name,
-          className: config.theme === id ? 'simple-chosen' : '',
-          onClick: () => store.setTheme(id)
-        }))
-      },
-      {
-        key: 'colors',
-        label: e(config.simpleOutputColors === false ? 'simpleColorsOn' : 'simpleColorsOff'),
-        icon: <HighlightOutlined />,
-        onClick: () => store.setConfig({ simpleOutputColors: store.config.simpleOutputColors === false })
-      },
-      {
-        key: 'big-bar',
-        label: e(config.simpleBigBar ? 'simpleSmallBar' : 'simpleBigBar'),
-        icon: <ColumnHeightOutlined />,
-        onClick: () => { store.setConfig({ simpleBigBar: !store.config.simpleBigBar }); store.triggerResize() }
-      },
-      {
-        key: 'classic',
-        label: e('simpleBackToClassic'),
-        icon: <LayoutOutlined />,
-        onClick: () => store.setUiMode('classic')
-      },
+      { type: 'divider' },
+      { key: 'settings', label: e('settings'), icon: <SettingOutlined />, onClick: store.openSetting },
+      { key: 'sync', label: e('simpleSync'), icon: <CloudSyncOutlined />, onClick: store.openSettingSync },
+      { key: 'widgets', label: e('widgets'), icon: <AppstoreOutlined />, onClick: store.openWidgetsModal },
       { type: 'divider' },
       { key: 'update', label: e('checkForUpdate'), icon: <UpCircleOutlined />, onClick: () => store.onCheckUpdate() },
       { key: 'about', label: e('about'), icon: <InfoCircleOutlined />, onClick: () => store.openAbout() }
@@ -165,6 +156,8 @@ export default auto(function SimpleBar ({ store }) {
     shortcutDefinitions.find(d => d.name === 'app_quickOpen'), config.shortcuts
   )
   const split = layout !== 'c1'
+  // the start page has its own, unless this one is filtering the list
+  const showSearch = !!simpleQuery || !(store.simpleHome || !store.tabs.length)
   const panelTitle = e(simplePanelOpen ? 'simpleHidePanel' : 'simpleShowPanel')
   const style = { height: store.topBarHeight }
   if (store.isWindowControlsOverlay) {
@@ -194,17 +187,19 @@ export default auto(function SimpleBar ({ store }) {
           <PlusOutlined /> <span className='simple-label'>{e('simpleNewSession')}</span>
         </button>
       </Dropdown>
-      <Input
-        className='simple-search'
-        prefix={<SearchOutlined />}
-        placeholder={e('simpleSearch')}
-        aria-label={e('simpleSearch')}
-        title={searchShortcut}
-        value={simpleQuery}
-        allowClear
-        onChange={event => store.setSimpleQuery(event.target.value)}
-        onKeyDown={handleSearchKey}
-      />
+      {showSearch && (
+        <Input
+          className='simple-search'
+          prefix={<SearchOutlined />}
+          placeholder={e('simpleSearch')}
+          aria-label={e('simpleSearch')}
+          title={searchShortcut}
+          value={simpleQuery}
+          allowClear
+          onChange={event => store.setSimpleQuery(event.target.value)}
+          onKeyDown={handleSearchKey}
+        />
+      )}
       <span className='simple-gap app-drag' />
       {renderUpgrade()}
       <TransferList />

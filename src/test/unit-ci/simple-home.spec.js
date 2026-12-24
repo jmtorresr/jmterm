@@ -108,7 +108,7 @@ test('start page: search, last used and dates', async () => {
   assert.deepEqual(recent.map(r => [r.bookmark?.id, r.time]), [['2', 8], [undefined, 6]])
   const now = 1e12
   assert.equal(timeAgo(now - 2 * 86400e3, 'en_us', now), '2 days ago')
-  assert.equal(timeAgo(now - 5, 'not a language', now), 'this minute')
+  assert.equal(timeAgo(now - 5, 'not a language', now), 'now')
 })
 
 test('every suggested command only reads', async () => {
@@ -116,5 +116,24 @@ test('every suggested command only reads', async () => {
   const reads = /^(show |display |get |\/[a-z ]+ print$|df |free |systemctl --failed|ss |ip -br address$|uname )/
   for (const list of Object.values(deviceCommands)) {
     for (const { command } of list) assert.match(command, reads)
+  }
+})
+
+test('every terminal colour can be read on its own background', async () => {
+  const { defaultTheme, defaultThemeBlack, defaultThemeLight } = await load('theme-defaults.js')
+  const light = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255)
+    .map(v => v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
+    .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0)
+  const contrast = (a, b) => {
+    const [x, y] = [light(a), light(b)].sort((p, q) => q - p)
+    return (x + 0.05) / (y + 0.05)
+  }
+  for (const { id, themeConfig, uiThemeConfig } of [defaultTheme(), defaultThemeBlack(), defaultThemeLight()]) {
+    for (const [name, color] of Object.entries(themeConfig)) {
+      // black is a background for programs, and the rest are not text
+      if (/background|cursoraccent|^black$/i.test(name)) continue
+      const ratio = contrast(color, uiThemeConfig.main)
+      assert.ok(ratio >= 4.5, `${id} ${name} ${ratio.toFixed(2)}`)
+    }
   }
 })

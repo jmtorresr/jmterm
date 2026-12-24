@@ -60,6 +60,7 @@ export function timeAgo (time, language = 'en', now = Date.now()) {
     format = new Intl.RelativeTimeFormat('en', { numeric: 'auto' })
   }
   const seconds = Math.max(0, (now - time) / 1000)
-  const [unit, size] = units.find(([, size]) => seconds >= size) || ['minute', 60]
+  if (seconds < 60) return format.format(0, 'second')
+  const [unit, size] = units.find(([, size]) => seconds >= size)
   return format.format(-Math.floor(seconds / size), unit)
 }

@@ -65,7 +65,7 @@ describe('title bar window options', () => {
     const colors = await getStartupTheme('defaultLight')
     const { titleBarOverlay } = getTitleBarOptions(true, true, colors)
     assert.equal(titleBarOverlay.color, '#cccccc')
-    assert.equal(titleBarOverlay.symbolColor, '#555555')
+    assert.equal(titleBarOverlay.symbolColor, '#3a3a3a')
   })
 
   test('native startup and opacity changes use the RGB channels of picker colors', () => {
@@ -96,8 +96,8 @@ describe('title bar window options', () => {
   })
 
   test('startup colors match the built-in renderer themes', async () => {
-    const { defaultTheme, defaultThemeLight } = await import('../../client/common/theme-defaults.js')
-    for (const { id, uiThemeConfig } of [defaultTheme(), defaultThemeLight()]) {
+    const { defaultTheme, defaultThemeBlack, defaultThemeLight } = await import('../../client/common/theme-defaults.js')
+    for (const { id, uiThemeConfig } of [defaultTheme(), defaultThemeBlack(), defaultThemeLight()]) {
       const { color, symbolColor } = getOverlayColors(uiThemeConfig)
       assert.deepEqual(await getStartupTheme(id), {
         main: uiThemeConfig.main, 'main-dark': color, text: symbolColor

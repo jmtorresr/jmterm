@@ -116,6 +116,8 @@ test('starts on its page: search, favourites and the last servers', async () => 
     await expect(home.locator('h2').first()).toHaveText('Favoritos')
     await page.evaluate(() => window.store.editItem('casa', { color: '#2fbf71' }, 'bookmarkGroups'))
     await shot(page, 'home-dark')
+    // one search at a time, and the shortcut goes to the one on screen
+    await expect(page.locator('.simple-search')).toHaveCount(0)
     await home.locator('input').first().fill('nas')
     await expect(home.locator('.simple-card')).toHaveCount(1)
     await home.locator('input').first().press('Enter')
@@ -182,10 +184,11 @@ test('colours in the terminal, and the switch that turns them off', async () => 
     await expect.poll(() => colors('\x1b[33mlink up')).toEqual({ link: 3, up: 3 })
     const pick = async name => {
       await page.locator('.simple-menu').click()
+      await page.locator('.ant-dropdown-menu-submenu-title', { hasText: 'Apariencia' }).hover()
       await page.getByText(name, { exact: true }).click()
       await expect(page.locator('.ant-dropdown:visible')).toHaveCount(0)
     }
-    await pick('No colorear la terminal')
+    await pick('Colorear la terminal')
     await expect.poll(async () => (await colors(text)).up).toBe('')
     await pick('Colorear la terminal')
     await expect.poll(() => colors(text)).toEqual(colored)
@@ -226,6 +229,10 @@ test('commands of the device, kind of device and the big bar', async () => {
     await page.evaluate(() => window.store.setDeviceVendor('nas', 'cisco'))
     await expect(command('show interfaces status')).toBeVisible()
     await page.locator('.simple-menu').click()
+    await page.locator('.ant-dropdown-menu-submenu-title', { hasText: 'Apariencia' }).hover()
+    await expect(page.locator('.ant-dropdown-menu-item', { hasText: 'Barra grande' })).toBeVisible()
+    await page.waitForTimeout(300)
+    await shot(page, 'look-menu')
     await page.locator('.ant-dropdown-menu-item', { hasText: 'Barra grande' }).click()
     await page.waitForTimeout(500)
     await shot(page, 'big-bar-switch')

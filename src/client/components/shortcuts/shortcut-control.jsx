@@ -207,7 +207,7 @@ class ShortcutControl extends React.PureComponent {
   quickOpenShortcut = e => {
     e.stopPropagation()
     const search = window.store.isSimpleUi && !window.store.showModal &&
-      document.querySelector('.simple-search input')
+      document.querySelector('.simple-home-search input, .simple-search input')
     if (search) return search.focus()
     window.store.quickOpenVisible = true
   }

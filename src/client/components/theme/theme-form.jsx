@@ -17,6 +17,7 @@ import {
   validateThemeText,
   themeFromText
 } from '../../common/terminal-theme'
+import { themeName as themeTitle } from './theme-list-item'
 import { defaultThemeBlackId, defaultThemeId, defaultThemeLightId } from '../../common/theme-defaults'
 import generate from '../../common/uid'
 import { applyOnlineTheme, themeSite } from '../../common/online-themes'
@@ -215,7 +216,7 @@ export default function ThemeForm (props) {
     >
       <div className='theme-editor-head'>
         {disabled
-          ? <h2 className='elli'>{id === defaultThemeId ? e(id) : themeName}</h2>
+          ? <h2 className='elli'>{themeTitle({ id, name: themeName })}</h2>
           : (
             <FormItem
               name='themeName'

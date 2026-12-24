@@ -46,16 +46,6 @@ export default auto(function SimpleCommands ({ store }) {
   return (
     <div className='simple-commands'>
       {!ready && <p>{e('simpleCommandsClosed')}</p>}
-      <h3>{e('simpleMyCommands')}</h3>
-      {store.currentQuickCommands.map(qm => {
-        const text = qm.commands?.length
-          ? qm.commands.map(c => c.command || c.value || '').filter(Boolean).join(' · ')
-          : qm.command || ''
-        return renderCommand(qm.id, qm.name, text, () => store.runQuickCommandItem(qm.id, [tab.id]), () => store.editQuickCommandItem(qm.id))
-      })}
-      <Button type='link' icon={<PlusOutlined />} onClick={() => store.newQuickCommand()}>
-        {e('simpleAddCommand')}
-      </Button>
       {network && saved && (
         <>
           <h3>{e('copiesVendor')}</h3>
@@ -75,6 +65,18 @@ export default auto(function SimpleCommands ({ store }) {
       {suggested.map(({ key, command }) =>
         renderCommand(key, e('ask_' + key), command, () => store.runQuickCommand(command, false, tab.id))
       )}
+      <h3>
+        {e('simpleMyCommands')}
+        <Button type='link' size='small' icon={<PlusOutlined />} onClick={() => store.newQuickCommand()}>
+          {e('simpleAddCommand')}
+        </Button>
+      </h3>
+      {store.currentQuickCommands.map(qm => {
+        const text = qm.commands?.length
+          ? qm.commands.map(c => c.command || c.value || '').filter(Boolean).join(' · ')
+          : qm.command || ''
+        return renderCommand(qm.id, qm.name, text, () => store.runQuickCommandItem(qm.id, [tab.id]), () => store.editQuickCommandItem(qm.id))
+      })}
     </div>
   )
 })

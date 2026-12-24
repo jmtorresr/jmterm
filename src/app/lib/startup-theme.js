@@ -2,7 +2,7 @@
 // built-ins in sync with client/common/theme-defaults.js (covered by tests).
 const dark = { main: '#0b0d10', 'main-dark': '#050608', text: '#e0e4e7' }
 const black = { main: '#000000', 'main-dark': '#000000', text: '#e0e4e7' }
-const light = { main: '#ededed', 'main-dark': '#cccccc', text: '#555555' }
+const light = { main: '#ededed', 'main-dark': '#cccccc', text: '#3a3a3a' }
 
 // The picker can save CSS #RGBA or #RRGGBBAA. Electron reads eight digits
 // as ARGB, so leave alpha to the renderer and use opaque RGB underneath it.
