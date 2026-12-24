@@ -312,6 +312,10 @@ function initIpc () {
       const png = await item.getType('image/png')
       return Buffer.from(await png.arrayBuffer()).toString('base64')
     },
+    cloudBackup: (func, options) => require('./cloud-backup').cloudBackup(func, {
+      ...options,
+      dir: path.join(app.getPath('userData'), 'backups')
+    }),
     startDesktopUpdate: options => require('./desktop-update').startDesktopUpdate(options),
     cancelDesktopUpdate: () => require('./desktop-update').cancelDesktopUpdate(),
     confirmExit: () => {

@@ -9,6 +9,7 @@ import SyncForm from './setting-sync-form'
 import { allowedSyncTypes, syncDataMaps } from '../../common/constants'
 import DataTransport from './data-import'
 import DataSelect from './data-select'
+import CloudBackup from './cloud-backup'
 import { pick } from 'lodash-es'
 import { auto } from 'manate/react'
 import deepCopy from 'json-deep-copy'
@@ -96,6 +97,7 @@ export default auto(function SyncSettingEntry (props) {
   }
   return (
     <div className='pd2l'>
+      <CloudBackup backup={deepCopy(config.cloudBackup || {})} />
       <DataTransport {...dataImportProps} />
       <Spin spinning={store.isSyncingSetting}>
         <Tabs

@@ -1385,7 +1385,7 @@ export default Store => {
     const { store } = window
     // Return safe settings (no sensitive data)
     const config = store.config
-    const excludeKeys = ['apiKeyAI', 'syncSetting']
+    const excludeKeys = ['apiKeyAI', 'syncSetting', 'cloudBackup']
     const safeConfig = Object.fromEntries(
       Object.entries(config).filter(([key]) => !excludeKeys.includes(key))
     )

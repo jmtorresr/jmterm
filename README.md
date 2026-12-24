@@ -30,6 +30,7 @@ Los instaladores no están firmados, así que el sistema avisa la primera vez:
 
 - **Buscador rápido** (`Ctrl+Shift+K`): encuentra un equipo por nombre, IP, usuario o carpeta.
 - **Equipos de producción:** se marcan en rojo y piden confirmación antes de enviar un comando a varias terminales.
+- **Copias cifradas en GitHub:** una al día en tu repositorio privado, con historial y restauración.
 - **Interfaz más clara:** barra lateral con textos, y nombre y dirección separados en la lista de equipos.
 
 ## Tus datos

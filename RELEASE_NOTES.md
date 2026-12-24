@@ -1,9 +1,12 @@
-Primera versión de **jmterm**, una versión modificada no oficial de [electerm](https://github.com/electerm/electerm).
+Copias de seguridad cifradas en GitHub, desde **Sincro**.
 
-- Buscador rápido de equipos con `Ctrl+Shift+K`.
-- Marca de producción, con confirmación antes de enviar un comando a varias terminales.
-- Interfaz más clara: barra lateral con textos, nombre y dirección separados en la lista.
-- Actualizaciones desde este repositorio.
+- Cada copia incluye equipos, carpetas, contraseñas, comandos y ajustes. Se cifra en tu equipo antes de subirla.
+- Solo acepta repositorios privados.
+- Copia automática una vez al día si hay cambios. Se guardan las 30 últimas.
+- Al restaurar ves qué va a cambiar, y antes se guarda una copia de lo que tienes.
+- Para pasar todo a otro equipo: instala jmterm, conecta el repositorio y restaura.
+
+Si olvidas la contraseña de cifrado, las copias no se pueden abrir. Los archivos de claves SSH que tengas en el disco no se incluyen, solo su ruta.
 
 | Sistema | Archivo |
 |---|---|

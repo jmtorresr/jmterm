@@ -342,6 +342,7 @@ export default (Store) => {
       setTimeout(
         () => {
           store.autoSyncReady = true
+          store.startCloudBackup()
         },
         2000
       )

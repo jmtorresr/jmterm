@@ -53,7 +53,9 @@ const localConfigKeys = [
   'useSystemTitleBar',
   'sessionLogPath',
   // Automatic downloads must be enabled locally, not by an imported path.
-  'terminalDownloadDirectory'
+  'terminalDownloadDirectory',
+  // The password that opens the backups never travels, not even in one.
+  'cloudBackup'
 ]
 
 function stripLocalConfigKeys (conf) {
@@ -705,8 +707,7 @@ export default (Store) => {
     update('lastDataUpdateTime', store.lastDataUpdateTime)
   }, 1000)
 
-  Store.prototype.handleExportAllData = async function () {
-    if (!await confirmUnencryptedTransfer({ exporting: true })) return false
+  Store.prototype.collectAllData = async function () {
     const { store } = window
     const objs = {}
     const { names } = store.getDataSyncNames(true)
@@ -721,7 +722,18 @@ export default (Store) => {
         })
       }
     }
-    objs.config = store.config
+    const { syncSetting, ...config } = stripLocalConfigKeys(copy(store.config))
+    objs.config = config
+    // plain data: live store objects cannot cross to the main process
+    return copy(objs)
+  }
+
+  Store.prototype.handleExportAllData = async function () {
+    if (!await confirmUnencryptedTransfer({ exporting: true })) return false
+    const { store } = window
+    const objs = await store.collectAllData()
+    const { cloudBackup, ...config } = store.config
+    objs.config = config
     const text = JSON.stringify(objs)
     const name = dayjs().format('YYYY-MM-DD-HH-mm-ss') + '-electerm-all-data.json'
     return download(name, text)
@@ -812,7 +824,9 @@ export default (Store) => {
     })
     if (!cancelled && !error) {
       await applyImportedConfig(store, objs.config, { fromBackup: true })
+      return true
     }
+    if (error) store.onError(error)
   }
 
   Store.prototype.handleAutoSync = function (v) {
