@@ -210,7 +210,7 @@ function renderCustomItem (item, form, ctxProps) {
     case 'execSettings':
       return <ExecSettingsField key={name} />
     case 'profileItem':
-      return <ProfileItem key={name} store={ctxProps.store} form={form} profileFilter={item.profileFilter} />
+      return <ProfileItem key={name} form={form} profileFilter={item.profileFilter} />
     case 'quickCommands':
       return (
         <FormItem key={name} name='quickCommands'>

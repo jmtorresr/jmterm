@@ -45,7 +45,7 @@ describe('bookmark groups', function () {
       await expect(badges).toHaveCount(0)
       await row.locator('.elli').click()
       await expect(row.locator('.bookmark-session-count')).toHaveText('1')
-      await expect(row.locator('.tab-title-tag')).toBeVisible()
+      await expect(row.locator('.session-label-icon')).toBeVisible()
 
       // Enter directly over the badge. Revealing the row actions must not
       // move the badge out from under the pointer.

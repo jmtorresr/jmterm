@@ -7,7 +7,7 @@ const e = window.translate
 
 const usual = [
   'title', 'host', 'port', 'path', 'baudRate', 'url',
-  'username', 'user', 'authType', '__auth__', 'password', 'category'
+  '__profile__', 'username', 'user', 'authType', '__auth__', 'password', 'category'
 ]
 
 export function splitFields (tabs) {

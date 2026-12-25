@@ -3,14 +3,14 @@
  * Allows selecting from available profiles with filtering
  */
 import React from 'react'
-import { Form, Select } from 'antd'
+import { Form } from 'antd'
 import { formItemLayout } from '../../../common/form-layout'
+import SavedPasswordSelect, { savedPasswordLabel } from '../../saved-passwords/saved-password-select'
 import { authTypeMap } from '../../../common/constants'
 
 const FormItem = Form.Item
-const e = window.translate
 
-export default function ProfileItem ({ store, form, profileFilter = (d) => d }) {
+export default function ProfileItem ({ form, profileFilter = (d) => d }) {
   const handleChange = (value) => {
     // applyProfile only resolves credentials when authType is 'profiles',
     // selecting a profile here means bookmark auth should come from it
@@ -19,26 +19,14 @@ export default function ProfileItem ({ store, form, profileFilter = (d) => d }) 
     })
   }
 
-  const opts = {
-    options: store.profiles
-      .filter(profileFilter)
-      .map(d => ({
-        label: d.name,
-        value: d.id
-      })),
-    placeholder: e('profiles'),
-    allowClear: true,
-    onChange: handleChange
-  }
-
   return (
     <FormItem
       {...formItemLayout}
-      label={e('profiles')}
+      label={savedPasswordLabel()}
       name='profile'
       hasFeedback
     >
-      <Select {...opts} />
+      <SavedPasswordSelect filter={profileFilter} onChange={handleChange} />
     </FormItem>
   )
 }

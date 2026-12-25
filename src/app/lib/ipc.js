@@ -419,6 +419,9 @@ function initIpc () {
     explorerContextMenu: action => require('./explorer-context-menu').explorerContextMenu(action, app.isPackaged),
     watchFile: (...args) => require('./watch-file').watchFile(...args),
     unwatchFile: (...args) => require('./watch-file').unwatchFile(...args),
+    startShare: (...args) => require('./share-files').startShare(...args),
+    stopShare: (...args) => require('./share-files').stopShare(...args),
+    shareStatus: (...args) => require('./share-files').shareStatus(...args),
     openFileWithEditor: (...args) => require('./open-file-with-editor').openFileWithEditor(...args),
     // open an RDP bookmark with the local Windows client, see ./native-rdp-win.js
     launchNativeRdp: (...args) => require('./native-rdp-win').launchNativeRdp(...args),

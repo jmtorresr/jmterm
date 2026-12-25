@@ -1,5 +1,6 @@
 import { Radio, Form } from 'antd'
 import { authTypeMap } from '../../../common/constants'
+import { savedPasswordLabel } from '../../saved-passwords/saved-password-select'
 import { tailFormItemLayout } from '../../../common/form-layout'
 
 const authTypes = Object.keys(authTypeMap).map(k => {
@@ -12,6 +13,7 @@ const FormItem = Form.Item
 
 export function authLabel (type) {
   if (type === 'privateKey') return e(type) + '/' + e('certificate')
+  if (type === 'profiles') return savedPasswordLabel()
   return e(type)
 }
 

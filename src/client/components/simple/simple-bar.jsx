@@ -18,11 +18,13 @@ import {
   HistoryOutlined,
   HomeOutlined,
   InfoCircleOutlined,
+  KeyOutlined,
   LayoutOutlined,
   MenuFoldOutlined,
   MenuUnfoldOutlined,
   PlusOutlined,
   SearchOutlined,
+  SendOutlined,
   SettingOutlined,
   SplitCellsOutlined,
   AppstoreOutlined,
@@ -42,6 +44,7 @@ import { getShortcutValue, shortcutDefinitions } from '../shortcuts/shortcut-uti
 
 const e = window.translate
 const recentCount = 10
+const desktop = !window.et.isWebApp
 
 export default auto(function SimpleBar ({ store }) {
   const {
@@ -55,6 +58,11 @@ export default auto(function SimpleBar ({ store }) {
     // after the effects: `auto` misses what is written during them
     queueMicrotask(() => store.syncSimpleBroadcast())
   }, [openKey, simpleBroadcast])
+
+  useEffect(() => {
+    // it may be on from before a reload of the window
+    if (desktop) store.callShare('shareStatus')
+  }, [])
 
   function newItems () {
     const types = [
@@ -133,6 +141,8 @@ export default auto(function SimpleBar ({ store }) {
         }))
       },
       { type: 'divider' },
+      { key: 'passwords', label: e('passTitle'), icon: <KeyOutlined />, onClick: store.openPasswords },
+      desktop && { key: 'share', label: e('shareTitle'), icon: <SendOutlined />, onClick: store.openShareFiles },
       { key: 'settings', label: e('settings'), icon: <SettingOutlined />, onClick: store.openSetting },
       { key: 'sync', label: e('simpleSync'), icon: <CloudSyncOutlined />, onClick: store.openSettingSync },
       { key: 'widgets', label: e('widgets'), icon: <AppstoreOutlined />, onClick: store.openWidgetsModal },
@@ -218,6 +228,11 @@ export default auto(function SimpleBar ({ store }) {
       <span className='simple-gap app-drag' />
       {renderUpgrade()}
       <TransferList />
+      {store.fileShare && (
+        <button type='button' className='simple-btn simple-share' title={e('shareTitle')} onClick={() => store.openShareFiles()}>
+          <SendOutlined /> <span className='simple-label'>{store.fileShare.protocol.toUpperCase()}</span>
+        </button>
+      )}
       <button
         type='button' className='simple-btn simple-split' aria-pressed={split}
         title={e('simpleSplit')} aria-label={e('simpleSplit')}

@@ -298,6 +298,10 @@ export default () => {
     credentialProviderName: '',
     // configuration copies on screen: { key, tabId, title }
     configCopiesOf: null,
+    // the folder shared over TFTP or FTP while it is on
+    fileShare: null,
+    shareFilesOpen: false,
+    passwordsOpen: false,
     // the start page of the Simple interface, over the open sessions
     simpleHome: false,
     previousSessions: [],

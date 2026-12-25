@@ -1,24 +1,19 @@
-Copiar y pegar con el ratón, aviso al pegar varias líneas y sesiones que se recuperan con un clic.
+Gestor de contraseñas, envío de archivos a switches y las mejoras de electerm 6.8.9.
 
-## Arreglado en la 6.14.1
+## Novedades de la 6.15
 
-- En la interfaz Simple, **«Apariencia»** no se abría y la **equis de Ajustes** no respondía al ratón.
+En la interfaz Simple, en la rueda:
 
-## Nuevo en la 6.14.1
+- **Contraseñas:** guarda una contraseña con nombre y úsala en muchos servidores o en carpetas enteras. Si cambia, la cambias una sola vez. También agrupa las que ya tienes escritas en los servidores para ponerles nombre, y al crear una sesión puedes elegir una guardada. Se guardan cifradas.
+- **Enviar archivos a un equipo:** comparte una carpeta por TFTP o FTP para que un switch o router copie un firmware, y muestra el comando para Cisco, Arista, Huawei, H3C, Extreme, Juniper, MikroTik y Linux. Está apagado hasta que lo enciendes, y los equipos solo pueden guardar archivos si lo permites.
 
-- **MobaFont es la letra de las terminales** y viene incluida para todos los sistemas. Si habías elegido otra, se queda la tuya. Se cambia en Ajustes → Terminal → Familia tipográfica. Es de Mobatek, con licencia SIL Open Font License 1.1.
+De electerm 6.8.9:
 
-## Novedades de la 6.14
-
-- **Aviso al pegar varias líneas:** enseña el texto antes de enviarlo, porque cada línea puede ejecutarse sola. No aparece dentro de editores como vim o nano. También vale para la interfaz Clásica y se puede apagar.
-
-En la interfaz Simple:
-
-- **Copiar al seleccionar y pegar con clic derecho**, en la rueda → Copiar y pegar. Con el pegado activado, **Mayús + clic derecho** abre el menú de siempre.
-- **Equipos abiertos a la vista:** un punto en la lista, verde si está conectado, azul si está conectando y rojo si se cortó.
-- **Recuperar las sesiones anteriores:** un botón en Inicio vuelve a abrir los equipos que tenías la última vez.
-- **Ajustes más sencillos:** a la vista quedan Ajustes, Temas y Comandos; lo demás está en «Más».
-- **Todo en español** en la barra de CPU, memoria y disco y en sus detalles, y la carpeta «default» se llama ahora General.
+- **Corregir antes de pegar:** el aviso al pegar varias líneas deja editar el texto.
+- **Ctrl+Tab por uso reciente**, si lo eliges en Ajustes.
+- **Buscar en la lista de archivos** con el atajo de búsqueda.
+- **Guardar la contraseña SSH** que escribes al conectar.
+- Portapapeles en VNC y arreglos en FTP y en nombres de archivo.
 
 | Sistema | Archivo |
 |---|---|

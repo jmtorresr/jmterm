@@ -2,7 +2,7 @@ import { memo } from 'react'
 import classnames from 'classnames'
 import TreeExpander from './tree-expander'
 import TreeListItem from './tree-list-item'
-import BookmarkSessionCount from './bookmark-session-count'
+import BookmarkSessionCount, { useCurrentBookmarkId } from './bookmark-session-count'
 import TreeItemOp from './tree-item-op'
 import {
   isTreeIndentCapped,
@@ -49,6 +49,7 @@ function TreeListRow (props) {
     chosen
   } = props
   const { item, isGroup, parentId, depth } = row
+  const pickerItemId = useCurrentBookmarkId()
   const groupHasChildren = Boolean(
     item?.bookmarkIds?.length ||
     item?.bookmarkGroupIds?.length
@@ -56,7 +57,7 @@ function TreeListRow (props) {
   const rowClass = classnames('tree-list-row', {
     'is-hidden': isHidden,
     'is-production': row.production,
-    'is-current': !isGroup && item.id === currentItemId
+    'is-current': !isGroup && item.id === (currentItemId || pickerItemId)
   })
   // `path` is the ancestor chain built by buildVisibleTreeRows; joined here so
   // TreeListItem's memo comparison stays a string comparison (the row objects

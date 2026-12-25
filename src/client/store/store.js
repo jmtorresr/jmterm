@@ -21,6 +21,8 @@ import settingExtend from './setting'
 import sidebarExtend from './sidebar'
 import simpleUiExtend from './simple-ui'
 import configCopiesExtend from './config-copies'
+import shareFilesExtend from './share-files'
+import savedPasswordsExtend from './saved-passwords'
 import sysMenuExtend from './system-menu'
 import tabExtend from './tab'
 import layoutExtend from './layout'
@@ -425,6 +427,8 @@ settingExtend(Store)
 sidebarExtend(Store)
 simpleUiExtend(Store)
 configCopiesExtend(Store)
+shareFilesExtend(Store)
+savedPasswordsExtend(Store)
 sysMenuExtend(Store)
 tabExtend(Store)
 layoutExtend(Store)

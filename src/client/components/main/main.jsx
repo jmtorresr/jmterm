@@ -82,6 +82,8 @@ const LoadSshConfigs = lazyModal(() => import('../ssh-config/load-ssh-configs'))
 const MoveItemModal = lazyModal(() => import('../tree-list/move-item-modal'))
 const SimpleForm = lazyModal(() => import('../simple/simple-form'))
 const ConfigCopies = lazyModal(() => import('../config-copies/config-copies'))
+const SavedPasswords = lazyModal(() => import('../saved-passwords/saved-passwords'))
+const ShareFiles = lazyModal(() => import('../share-files/share-files'))
 const WorkspaceSaveModal = lazyModal(() => import('../tabs/workspace-save-modal'))
 const ExportBookmarksModal = lazyModal(() => import('../bookmark-export/export-bookmarks-modal'))
 const Resolutions = lazy(() => import('../rdp/resolution-edit'))
@@ -386,6 +388,12 @@ export default auto(function Index (props) {
         )}
         {store.configCopiesOf && (
           <ConfigCopies key={store.configCopiesOf.key} store={store} onLoadError={store.handleCloseConfigCopies} />
+        )}
+        {store.passwordsOpen && (
+          <SavedPasswords store={store} onLoadError={store.handleClosePasswords} />
+        )}
+        {store.shareFilesOpen && (
+          <ShareFiles store={store} onLoadError={store.handleCloseShareFiles} />
         )}
         {store.openMoveModal && (
           <MoveItemModal store={store} onLoadError={() => { store.openMoveModal = false }} />

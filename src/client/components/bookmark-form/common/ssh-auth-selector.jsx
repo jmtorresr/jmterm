@@ -7,7 +7,6 @@ import {
   Input,
   AutoComplete,
   Form,
-  Select,
   Space,
   message
 } from 'antd'
@@ -15,6 +14,7 @@ import { formItemLayout } from '../../../common/form-layout'
 import { uniqBy } from 'lodash-es'
 import Password from '../../common/password'
 import Upload, { openFileSelect } from '../../common/upload'
+import SavedPasswordSelect, { savedPasswordLabel } from '../../saved-passwords/saved-password-select'
 import HelpIcon from '../../common/help-icon'
 import { KeyOutlined } from '@ant-design/icons'
 import GenerateSshKeyModal from './generate-ssh-key-modal'
@@ -212,28 +212,14 @@ export default function renderAuth (props) {
     )
   }
   if (authType === 'profiles') {
-    const opts = {
-      options: store.profiles
-        .filter(profileFilter)
-        .map(d => {
-          return {
-            label: d.name,
-            value: d.id
-          }
-        }),
-      placeholder: e('profiles'),
-      allowClear: true
-    }
     return (
       <FormItem
         {...formItemLayout}
-        label={e('profiles')}
+        label={savedPasswordLabel()}
         name='profile'
         hasFeedback
       >
-        <Select
-          {...opts}
-        />
+        <SavedPasswordSelect filter={profileFilter} />
       </FormItem>
     )
   }

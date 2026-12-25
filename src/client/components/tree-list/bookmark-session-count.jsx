@@ -8,8 +8,12 @@ const SessionCounts = createContext(null)
 // the filtered rows. Only the visible badges need to read the new counts.
 export const BookmarkSessionCounts = auto(function BookmarkSessionCounts ({ children, sessionsLabel }) {
   const counts = countBookmarkTabs(window.store.tabs)
-  return <SessionCounts.Provider value={{ counts, sessionsLabel }}>{children}</SessionCounts.Provider>
+  // the session on screen, highlighted in the list
+  const currentId = window.store.currentTab?.srcId
+  return <SessionCounts.Provider value={{ counts, sessionsLabel, currentId }}>{children}</SessionCounts.Provider>
 })
+
+export const useCurrentBookmarkId = () => useContext(SessionCounts)?.currentId
 
 export default function BookmarkSessionCount ({ id }) {
   const context = useContext(SessionCounts)
