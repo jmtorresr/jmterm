@@ -62,6 +62,10 @@ export function pageSettings () {
       { value: 'classic', label: e('uiClassic') },
       { value: 'simple', label: e('uiSimple') }
     ]),
+    tabSwitchingOrder: select([
+      { value: 'sequential', label: e('sequential') },
+      { value: 'mru', label: e('mostRecentlyUsed') }
+    ]),
     tabDoubleClickAction: select([
       { value: 'duplicate', label: e('duplicate') },
       { value: 'close', label: close === turnOff ? e('closeCurrentTab') : close },

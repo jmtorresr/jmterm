@@ -1,3 +1,4 @@
+import { Input } from 'antd'
 import Modal from '../../common/modal'
 import { readClipboardAsync, readClipboard, copy } from '../../../common/clipboard.js'
 import createSftp from '../../../common/sftp.js'
@@ -303,25 +304,32 @@ export const contextMenuMixin = {
     this.askUserConfirm(text)
   },
 
-  // pastes the text that was shown, even if the clipboard changes meanwhile
+  // pastes the text that was shown, with the changes made to it there, even if
+  // the clipboard changes meanwhile
   askUserConfirm (text) {
     const lines = pasteLines(text)
+    let draft = text
     Modal.confirm({
       title: lines > 1 ? e('pasteLinesTitle').replace('{n}', lines) : e('paste'),
       nativeDialog: true,
       content: (
         <div>
           {lines > 1 && <p>{e('pasteLinesHelp')}</p>}
-          <div className='paste-text'>
-            <pre>
-              <code>{text}</code>
-            </pre>
-          </div>
+          <Input.TextArea
+            aria-label={e('paste')}
+            rows={10}
+            defaultValue={text}
+            onChange={event => { draft = event.target.value }}
+            spellCheck={false}
+            autoCorrect='off'
+            autoCapitalize='off'
+          />
         </div>
       ),
       okText: e('paste'),
       cancelText: e('cancel'),
-      onOk: () => this.pasteText(text)
+      // Wait for the native dialog to close before restoring terminal focus.
+      onOk: () => queueMicrotask(() => this.pasteText(draft))
     })
   },
 
@@ -337,7 +345,7 @@ export const contextMenuMixin = {
   pasteText (text) {
     // the session may have been closed while the question was open
     if (!this.term) return
-    this.term.paste(isWin && this.isRemote() ? text.replace(/\r\n/g, '\n') : text)
+    if (text) this.term.paste(isWin && this.isRemote() ? text.replace(/\r\n/g, '\n') : text)
     this.term.focus()
   },
 

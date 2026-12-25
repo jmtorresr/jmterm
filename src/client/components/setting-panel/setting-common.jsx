@@ -1,4 +1,5 @@
 import { Input, Radio, Select, Space, Switch } from 'antd'
+import { auto } from 'manate/react'
 import { MoonOutlined, SunOutlined } from '@ant-design/icons'
 import { isWin, proxyHelpLink } from '../../common/constants'
 import createEditLangLink from '../../common/create-lang-edit-link'
@@ -18,6 +19,21 @@ import LoginPassword from './login-password'
 import StartSession from './start-session-select'
 
 const e = window.translate
+
+const ThemeSelect = auto(function ThemeSelect ({ store, ...props }) {
+  return (
+    <Select
+      {...props} popupMatchSelectWidth={false}
+      onOpenChange={open => {
+        if (open) store.fetchItermThemes().catch(store.onError)
+      }}
+      options={uiThemes(store).map(({ id, name, uiThemeConfig }) => ({
+        value: id,
+        label: <>{isColorDark(uiThemeConfig.main) ? <MoonOutlined /> : <SunOutlined />} {themeName({ id, name })}</>
+      }))}
+    />
+  )
+})
 
 function EditorCommand ({ id }) {
   const [command, setCommand] = useCustomEditorCommand()
@@ -75,15 +91,7 @@ export default function commonGroups ({ config, store, save }) {
         {
           key: 'theme',
           label: e('uiThemes'),
-          render: props => (
-            <Select
-              {...props} popupMatchSelectWidth={false}
-              options={uiThemes(store).map(({ id, name, uiThemeConfig }) => ({
-                value: id,
-                label: <>{isColorDark(uiThemeConfig.main) ? <MoonOutlined /> : <SunOutlined />} {themeName({ id, name })}</>
-              }))}
-            />
-          )
+          render: props => <ThemeSelect {...props} store={store} />
         },
         {
           key: 'language',
@@ -174,6 +182,7 @@ export default function commonGroups ({ config, store, save }) {
           label: e('hotkeyDesc'),
           render: () => <HotkeySetting hotkey={config.hotkey} onSaveConfig={save} />
         },
+        { key: 'tabSwitchingOrder', aliases: ['Ctrl+Tab', 'MRU'] },
         'switchTabOnHover', 'tabDoubleClickAction', 'doubleClickToOpenBookmark',
         'disableTabIndex', 'showAddressInTab',
         'disableShortcutBar', 'autoDistributeTabsWhenLayoutChange'
