@@ -82,6 +82,8 @@ const LoadSshConfigs = lazyModal(() => import('../ssh-config/load-ssh-configs'))
 const MoveItemModal = lazyModal(() => import('../tree-list/move-item-modal'))
 const SimpleForm = lazyModal(() => import('../simple/simple-form'))
 const ConfigCopies = lazyModal(() => import('../config-copies/config-copies'))
+const CopyMany = lazyModal(() => import('../config-copies/copy-many'))
+const NetTools = lazyModal(() => import('../net-tools/net-tools'))
 const SavedPasswords = lazyModal(() => import('../saved-passwords/saved-passwords'))
 const ShareFiles = lazyModal(() => import('../share-files/share-files'))
 const WorkspaceSaveModal = lazyModal(() => import('../tabs/workspace-save-modal'))
@@ -385,6 +387,12 @@ export default auto(function Index (props) {
         <SettingModal store={store} />
         {store.simpleFormOpen && (
           <SimpleForm store={store} onLoadError={store.handleCloseSimpleForm} />
+        )}
+        {store.copyManyOf && (
+          <CopyMany store={store} onLoadError={store.handleCloseCopyMany} />
+        )}
+        {store.netToolsOpen && (
+          <NetTools store={store} onLoadError={store.handleCloseNetTools} />
         )}
         {store.configCopiesOf && (
           <ConfigCopies key={store.configCopiesOf.key} store={store} onLoadError={store.handleCloseConfigCopies} />

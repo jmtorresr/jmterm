@@ -33,6 +33,8 @@ Los instaladores no están firmados, así que el sistema avisa la primera vez:
 - **Interfaz Simple, opcional:** una barra, un panel con equipos y archivos, y la terminal. Se elige en Ajustes. Con pantalla de inicio, iconos por tipo de equipo, comandos por marca y colores en la terminal.
 - **Copias de configuración** de switches, routers y firewalls, con fecha y comparación. Trae las marcas más conocidas y puedes añadir las tuyas.
 - **Contraseñas con nombre**, compartidas por muchos servidores y cambiadas en un solo sitio.
+- **Copias de configuración de una carpeta entera**, con lo que cambió en cada equipo.
+- **Herramientas de red:** ping, puertos, ruta y Wake on LAN.
 - **Envío de archivos a los equipos** por TFTP o FTP, con el comando de cada marca.
 - **Selección de varios equipos** con Ctrl y Mayús.
 - **Copias cifradas en GitHub:** una al día en tu repositorio privado, con historial y restauración.

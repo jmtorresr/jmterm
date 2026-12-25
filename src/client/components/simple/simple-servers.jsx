@@ -13,6 +13,7 @@ import DeviceIcon from '../common/device-icon'
 import { deviceKind, deviceKinds } from '../../common/device-kind.js'
 import { canCopyConfig } from '../../common/config-copies.js'
 import { defaultBookmarkGroupId, settingMap } from '../../common/constants'
+import { devicesOf } from '../../common/copy-many.js'
 import { openStates } from '../../common/open-sessions.js'
 
 const e = window.translate
@@ -81,6 +82,9 @@ export default auto(function SimpleServers ({ store }) {
       { key: 'new', label: e('simpleNewHere'), onClick: () => store.newBookmarkOfType('ssh', item.id) },
       { key: 'folder', label: e('simpleNewFolder'), onClick: () => tree.current?.addSubCat(null, item) },
       { key: 'open', label: e('openAll'), onClick: () => tree.current?.openAll(item) },
+      ...(devicesOf(item.id, store.bookmarkGroups, bookmarksMap).length
+        ? [{ key: 'copies', label: e('manyTitle'), onClick: () => store.openCopyMany({ groupId: item.id }) }]
+        : []),
       divider,
       { key: 'rename', label: e('rename'), onClick: act('editItem', item, true) },
       {
@@ -121,6 +125,7 @@ export default auto(function SimpleServers ({ store }) {
           onClick: () => store.setDeviceKind(item.id, kind)
         }))
       },
+      ...(!window.et.isWebApp && item.host ? [{ key: 'ping', label: e('netPingThis'), onClick: () => store.openNetTools(item.host) }] : []),
       ...(canCopyConfig(item) ? [{ key: 'copies', label: e('copiesTitle'), onClick: () => openCopies(item) }] : []),
       divider,
       { key: 'del', danger: true, label: e('del'), onClick: () => remove(item, false) }
@@ -131,6 +136,7 @@ export default auto(function SimpleServers ({ store }) {
     const list = tree.current
     return [
       { key: 'connect', label: e('simpleConnect'), onClick: list.handleConnectSelected },
+      { key: 'copies', label: e('manyTitle'), onClick: () => store.openCopyMany({ ids: list.getSelectedIds() }) },
       { key: 'move', label: e('simpleMove'), onClick: list.handleMoveSelected },
       divider,
       { key: 'del', danger: true, label: e('del'), onClick: list.handleDeleteSelected }

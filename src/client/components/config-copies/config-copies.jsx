@@ -10,13 +10,11 @@ import {
 } from '@ant-design/icons'
 import Modal from '../common/modal'
 import message from '../common/message'
-import { refs } from '../common/ref'
 import download from '../../common/download'
-import { loadTerminal } from '../terminal/xterm-loader.js'
 import {
   commandLines, diffLines, findVendor, knownVendors, withContext
 } from '../../common/config-copies.js'
-import { captureConfig } from './capture.js'
+import { readConfig } from './copy-session.js'
 import VendorForm from './vendor-form'
 import './config-copies.styl'
 
@@ -69,28 +67,17 @@ export default auto(function ConfigCopies ({ store }) {
   }
 
   async function handleTake () {
-    const session = refs.get('term-' + tabId)
-    if (!session?.attachAddon) return
     const abort = new AbortController()
     work.current = abort
     setProblem(null)
     setReading(0)
     try {
-      const { text, error } = await captureConfig({
-        term: session.term,
-        listen: session.attachAddon.addDataTap,
-        send: data => session.attachAddon._sendData(data),
-        commands: commandLines(vendor.commands),
-        Terminal: await loadTerminal(),
-        signal: abort.signal,
-        onLines: setReading
-      })
-      if (error) return setProblem({ code: error, text })
+      const text = await readConfig({ tabId, vendor, signal: abort.signal, onLines: setReading })
       const res = await store.addConfigCopy(key, { text, vendor: vendor.name })
       show(res.copies)
       message.success(e(res.unchanged ? 'copiesUnchanged' : 'copiesSaved'))
     } catch (err) {
-      if (err.code !== 'cancelled') setProblem({ code: err.code || 'other', text: err.code ? '' : err.message })
+      if (err.code !== 'cancelled') setProblem({ code: err.code || 'other', text: err.code ? err.text : err.message })
     } finally {
       if (work.current === abort) {
         work.current = null

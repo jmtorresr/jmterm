@@ -21,6 +21,15 @@ export default Store => {
     window.store.configCopiesOf = null
   }
 
+  // of a folder, of some servers, or of a folder picked there
+  Store.prototype.openCopyMany = function ({ groupId = '', ids = [] } = {}) {
+    window.store.copyManyOf = { groupId, ids }
+  }
+
+  Store.prototype.handleCloseCopyMany = function () {
+    window.store.copyManyOf = null
+  }
+
   Store.prototype.listConfigCopies = async function (key) {
     return (await findOne(table, key))?.value || []
   }

@@ -330,6 +330,9 @@ function initIpc () {
     checkMigrate,
     migrate,
     checkHost: (...args) => require('./check-host').checkHost(...args),
+    netPing: (...args) => require('./net-tools').netPing(...args),
+    netPorts: (host, ports) => require('./net-tools').netPorts(host, ports),
+    netWake: (mac) => require('./net-tools').netWake(mac),
     getExitStatus: () => globalState.get('exitStatus'),
     setExitStatus: (status) => {
       globalState.set('exitStatus', status)

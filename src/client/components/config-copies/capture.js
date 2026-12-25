@@ -14,7 +14,7 @@ const quietFor = 350
 // "Building configuration..." can take long on an old switch
 const giveUpAfter = 45000
 
-function lineAtCursor (buffer) {
+export function lineAtCursor (buffer) {
   let y = buffer.baseY + buffer.cursorY
   let text = buffer.getLine(y)?.translateToString(true) || ''
   while (buffer.getLine(y)?.isWrapped) text = buffer.getLine(--y).translateToString(false) + text

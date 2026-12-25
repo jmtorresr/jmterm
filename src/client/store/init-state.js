@@ -298,6 +298,10 @@ export default () => {
     credentialProviderName: '',
     // configuration copies on screen: { key, tabId, title }
     configCopiesOf: null,
+    // copies of many devices on screen: { groupId, ids }
+    copyManyOf: null,
+    netToolsOpen: false,
+    netToolsHost: '',
     // the folder shared over TFTP or FTP while it is on
     fileShare: null,
     shareFilesOpen: false,

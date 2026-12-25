@@ -11,6 +11,7 @@ import {
   markNeedsInteractiveInput,
   clearNeedsInteractiveInput
 } from './interactive-prompt-state.js'
+import { answerUnattended } from './unattended-prompts.js'
 import { rememberTyped } from '../../common/credential-provider.jsx'
 
 // x11 warnings already shown, keyed by message text
@@ -117,6 +118,10 @@ export default function TermInteractive () {
   }
 
   function onPrompt (parsed) {
+    if (answerUnattended(parsed)) {
+      markNeedsInteractiveInput(parsed.tabId)
+      return
+    }
     if (!isLiveTab(parsed.tabId)) {
       // the tab it was asked for is gone: answer "cancel" so the server side
       // stops waiting, and never show it

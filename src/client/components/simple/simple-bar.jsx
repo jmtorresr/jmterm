@@ -25,7 +25,9 @@ import {
   PlusOutlined,
   SearchOutlined,
   SendOutlined,
+  SaveOutlined,
   SettingOutlined,
+  ToolOutlined,
   SplitCellsOutlined,
   AppstoreOutlined,
   UpCircleOutlined
@@ -142,6 +144,8 @@ export default auto(function SimpleBar ({ store }) {
       },
       { type: 'divider' },
       { key: 'passwords', label: e('passTitle'), icon: <KeyOutlined />, onClick: store.openPasswords },
+      { key: 'copy-many', label: e('manyTitle'), icon: <SaveOutlined />, onClick: () => store.openCopyMany() },
+      desktop && { key: 'net-tools', label: e('netTitle'), icon: <ToolOutlined />, onClick: () => store.openNetTools() },
       desktop && { key: 'share', label: e('shareTitle'), icon: <SendOutlined />, onClick: store.openShareFiles },
       { key: 'settings', label: e('settings'), icon: <SettingOutlined />, onClick: store.openSetting },
       { key: 'sync', label: e('simpleSync'), icon: <CloudSyncOutlined />, onClick: store.openSettingSync },

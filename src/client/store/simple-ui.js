@@ -133,7 +133,7 @@ export default Store => {
   // list of the previous time is kept.
   Store.prototype.rememberSessions = function () {
     const { store } = window
-    const ids = store.tabs.map(t => t.srcId).filter(Boolean)
+    const ids = store.tabs.filter(t => !t.unattended).map(t => t.srcId).filter(Boolean)
     if (store._config.disableConnectionHistory) {
       return window.localStorage.removeItem(previousSessionsLsKey)
     }

@@ -22,6 +22,7 @@ import sidebarExtend from './sidebar'
 import simpleUiExtend from './simple-ui'
 import configCopiesExtend from './config-copies'
 import shareFilesExtend from './share-files'
+import netToolsExtend from './net-tools'
 import savedPasswordsExtend from './saved-passwords'
 import sysMenuExtend from './system-menu'
 import tabExtend from './tab'
@@ -428,6 +429,7 @@ sidebarExtend(Store)
 simpleUiExtend(Store)
 configCopiesExtend(Store)
 shareFilesExtend(Store)
+netToolsExtend(Store)
 savedPasswordsExtend(Store)
 sysMenuExtend(Store)
 tabExtend(Store)

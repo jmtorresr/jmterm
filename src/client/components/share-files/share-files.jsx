@@ -145,6 +145,7 @@ export default auto(function ShareFiles ({ store }) {
     const { files, events } = share
     const address = chosen.address || share.address || list[0]?.address || ''
     const file = files.some(f => f.name === chosen.file) ? chosen.file : files[0]?.name
+    const isEmpty = files.find(f => f.name === file)?.size === 0
     const { get, put } = shareCommands(brand, { ...share, address }, file)
     return (
       <>
@@ -185,6 +186,7 @@ export default auto(function ShareFiles ({ store }) {
             onChange={file => setChosen({ ...chosen, file })}
           />
         </div>
+        {isEmpty && <Alert type='warning' showIcon title={e('shareEmptyFile')} />}
         {get && renderCommand(e('shareGet'), get)}
         {put && renderCommand(e('sharePut'), put)}
         {brand && file && !get && <p>{e('shareNoCommand')}</p>}

@@ -1,19 +1,12 @@
-Gestor de contraseñas, envío de archivos a switches y las mejoras de electerm 6.8.9.
+Copias de configuración de muchos equipos a la vez y herramientas de red.
 
-## Novedades de la 6.15
+## Novedades de la 6.16
 
 En la interfaz Simple, en la rueda:
 
-- **Contraseñas:** guarda una contraseña con nombre y úsala en muchos servidores o en carpetas enteras. Si cambia, la cambias una sola vez. También agrupa las que ya tienes escritas en los servidores para ponerles nombre, y al crear una sesión puedes elegir una guardada. Se guardan cifradas.
-- **Enviar archivos a un equipo:** comparte una carpeta por TFTP o FTP para que un switch o router copie un firmware, y muestra el comando para Cisco, Arista, Huawei, H3C, Extreme, Juniper, MikroTik y Linux. Está apagado hasta que lo enciendes, y los equipos solo pueden guardar archivos si lo permites.
-
-De electerm 6.8.9:
-
-- **Corregir antes de pegar:** el aviso al pegar varias líneas deja editar el texto.
-- **Ctrl+Tab por uso reciente**, si lo eliges en Ajustes.
-- **Buscar en la lista de archivos** con el atajo de búsqueda.
-- **Guardar la contraseña SSH** que escribes al conectar.
-- Portapapeles en VNC y arreglos en FTP y en nombres de archivo.
+- **Copiar la configuración de varios:** elige una carpeta y jmterm entra en cada equipo, de tres en tres, guarda su configuración con fecha y dice cuáles cambiaron y cuáles fallaron. También con clic derecho en una carpeta o en varios equipos marcados. No acepta solo la clave de un equipo nuevo, y se detiene si varios seguidos rechazan la contraseña, para que no se bloquee la cuenta.
+- **Herramientas de red:** ping a muchos equipos a la vez, puertos abiertos, ruta hasta un equipo y encendido por red (Wake on LAN).
+- **Enviar archivos a un equipo** avisa si el archivo elegido está vacío.
 
 | Sistema | Archivo |
 |---|---|

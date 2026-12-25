@@ -1,0 +1,38 @@
+.net-tools
+  p
+    margin 10px 0
+    color var(--text-dark)
+  small
+    color var(--text-dark)
+    font-size 12px
+  .ant-alert
+    margin-top 10px
+.net-row
+  display flex
+  align-items flex-start
+  gap 8px
+  > .ant-btn
+    flex none
+.net-list
+  height min(42vh, 380px)
+  margin-top 10px
+  overflow-y auto
+  user-select text
+.net-line
+  display grid
+  align-items center
+  gap 12px
+  min-height 32px
+  padding 2px 4px
+  & + &
+    border-top 1px solid var(--main-light)
+  b
+    overflow-wrap anywhere
+.net-ping
+  grid-template-columns 10px minmax(0, 1fr) 100px 210px
+.net-port
+  grid-template-columns 10px 70px 1fr
+.net-hop
+  grid-template-columns 26px minmax(0, 1fr) 100px 110px
+.net-wake
+  grid-template-columns minmax(0, 1fr) 150px auto auto

@@ -107,3 +107,42 @@
   .config-copies-body
     grid-template-columns minmax(0, 1fr)
     grid-template-rows 130px minmax(0, 1fr)
+.copy-many
+  .many-group
+    flex 0 1 260px
+  .many-brand
+    flex 0 1 250px
+  .ant-alert
+    margin-bottom 8px
+.many-list
+  height min(54vh, 560px)
+  overflow-y auto
+  border 1px solid var(--main-light)
+  border-radius 8px
+.many-device
+  display grid
+  grid-template-columns minmax(0, 1.1fr) 190px minmax(0, 1.2fr) 48px
+  align-items center
+  gap 10px
+  min-height 44px
+  padding 4px 12px
+  & + &
+    border-top 1px solid var(--main-light)
+  .ant-checkbox-wrapper
+    min-width 0
+  .ant-checkbox-label
+    min-width 0
+  b, small
+    display block
+  small
+    color var(--text-dark)
+.many-result
+  font-size 12px
+  overflow-wrap anywhere
+.many-state
+  &.changed
+    color var(--warn)
+  &.failed
+    color var(--error)
+  &.same, &.first
+    color var(--success)
